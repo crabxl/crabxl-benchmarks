@@ -3,12 +3,12 @@
  "cpus": 12,
  "python": "3.15.2",
  "versions": {
-  "crabxl": "0.1.1",
-  "wolfxl": "2.0.36",
+  "crabxl": "0.6.0",
+  "wolfxl": "2.0.38",
   "oxlsx": "0.2.0",
-  "python-calamine": "0.9.1",
+  "python-calamine": "0.10.0",
   "fastexcel": "0.21.0",
-  "XlsxWriter": "3.3.1",
+  "XlsxWriter": "3.3.5",
   "openpyxl": "3.1.5"
  },
  "runs": 3,
@@ -19,11 +19,11 @@
    "columns": 10,
    "file_mib": 0.5874176025390625,
    "scenario": "read",
-   "library": "crabxl (read_only)",
+   "library": "crabxl (Reader)",
    "runs": 3,
-   "seconds": 0.5037588000000142,
-   "peak_mib": 30.4375,
-   "cpu_seconds": 0.484375,
+   "seconds": 0.2927768000008655,
+   "peak_mib": 29.32421875,
+   "cpu_seconds": 0.28125,
    "cells": 100000
   },
   {
@@ -32,11 +32,37 @@
    "columns": 10,
    "file_mib": 0.5874176025390625,
    "scenario": "read",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 0.502389199999925,
-   "peak_mib": 34.484375,
-   "cpu_seconds": 0.46875,
+   "seconds": 0.3067957000021124,
+   "peak_mib": 35.984375,
+   "cpu_seconds": 0.296875,
+   "cells": 100000
+  },
+  {
+   "size": "small",
+   "rows": 10000,
+   "columns": 10,
+   "file_mib": 0.5874176025390625,
+   "scenario": "read",
+   "library": "crabxl.openpyxl (read_only)",
+   "runs": 3,
+   "seconds": 0.41850179999892134,
+   "peak_mib": 29.97265625,
+   "cpu_seconds": 0.375,
+   "cells": 100000
+  },
+  {
+   "size": "small",
+   "rows": 10000,
+   "columns": 10,
+   "file_mib": 0.5874176025390625,
+   "scenario": "read",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 0.38453840000147466,
+   "peak_mib": 34.3125,
+   "cpu_seconds": 0.34375,
    "cells": 100000
   },
   {
@@ -47,9 +73,9 @@
    "scenario": "read",
    "library": "wolfxl (read_only)",
    "runs": 3,
-   "seconds": 0.7683711999998195,
-   "peak_mib": 39.30078125,
-   "cpu_seconds": 0.734375,
+   "seconds": 0.7773360999999568,
+   "peak_mib": 39.2734375,
+   "cpu_seconds": 0.71875,
    "cells": 100000
   },
   {
@@ -60,9 +86,9 @@
    "scenario": "read",
    "library": "wolfxl",
    "runs": 3,
-   "seconds": 0.8137458999999581,
-   "peak_mib": 65.65625,
-   "cpu_seconds": 0.734375,
+   "seconds": 0.8130695999934687,
+   "peak_mib": 66.69140625,
+   "cpu_seconds": 0.75,
    "cells": 100000
   },
   {
@@ -73,9 +99,9 @@
    "scenario": "read",
    "library": "oxlsx",
    "runs": 3,
-   "seconds": 0.4561412999996719,
-   "peak_mib": 136.6640625,
-   "cpu_seconds": 0.453125,
+   "seconds": 0.44543930000509135,
+   "peak_mib": 136.26953125,
+   "cpu_seconds": 0.421875,
    "cells": 100000
   },
   {
@@ -86,9 +112,9 @@
    "scenario": "read",
    "library": "python-calamine (iter_rows)",
    "runs": 3,
-   "seconds": 0.2532384999999522,
-   "peak_mib": 28.3125,
-   "cpu_seconds": 0.21875,
+   "seconds": 0.23642690000269795,
+   "peak_mib": 28.18359375,
+   "cpu_seconds": 0.203125,
    "cells": 100000
   },
   {
@@ -99,8 +125,8 @@
    "scenario": "read",
    "library": "python-calamine",
    "runs": 3,
-   "seconds": 0.25564680000024964,
-   "peak_mib": 29.25390625,
+   "seconds": 0.23514699999941513,
+   "peak_mib": 29.421875,
    "cpu_seconds": 0.234375,
    "cells": 100000
   },
@@ -112,9 +138,9 @@
    "scenario": "read",
    "library": "fastexcel",
    "runs": 3,
-   "seconds": 0.3319688000001406,
-   "peak_mib": 38.02734375,
-   "cpu_seconds": 0.296875,
+   "seconds": 0.3135067999974126,
+   "peak_mib": 38.00390625,
+   "cpu_seconds": 0.28125,
    "cells": 100000
   },
   {
@@ -125,9 +151,9 @@
    "scenario": "read",
    "library": "openpyxl (read_only)",
    "runs": 3,
-   "seconds": 1.246648499999992,
-   "peak_mib": 33.95703125,
-   "cpu_seconds": 1.21875,
+   "seconds": 1.2173497000039788,
+   "peak_mib": 33.9296875,
+   "cpu_seconds": 1.1875,
    "cells": 100000
   },
   {
@@ -138,9 +164,9 @@
    "scenario": "read",
    "library": "openpyxl",
    "runs": 3,
-   "seconds": 1.5756459999997787,
-   "peak_mib": 73.84375,
-   "cpu_seconds": 1.546875,
+   "seconds": 1.5307622000036645,
+   "peak_mib": 72.91796875,
+   "cpu_seconds": 1.5,
    "cells": 100000
   },
   {
@@ -149,11 +175,11 @@
    "columns": 10,
    "file_mib": 0.5874176025390625,
    "scenario": "write",
-   "library": "crabxl (write_only)",
+   "library": "crabxl (Writer)",
    "runs": 3,
-   "seconds": 0.7164901999999529,
-   "peak_mib": 31.125,
-   "cpu_seconds": 0.578125,
+   "seconds": 0.3592004000020097,
+   "peak_mib": 27.40625,
+   "cpu_seconds": 0.328125,
    "cells": 100000
   },
   {
@@ -162,11 +188,37 @@
    "columns": 10,
    "file_mib": 0.5874176025390625,
    "scenario": "write",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 0.5190740000002734,
-   "peak_mib": 35.6796875,
-   "cpu_seconds": 0.484375,
+   "seconds": 0.3708729000063613,
+   "peak_mib": 33.67578125,
+   "cpu_seconds": 0.328125,
+   "cells": 100000
+  },
+  {
+   "size": "small",
+   "rows": 10000,
+   "columns": 10,
+   "file_mib": 0.5874176025390625,
+   "scenario": "write",
+   "library": "crabxl.openpyxl (write_only)",
+   "runs": 3,
+   "seconds": 0.593016799997713,
+   "peak_mib": 30.57421875,
+   "cpu_seconds": 0.53125,
+   "cells": 100000
+  },
+  {
+   "size": "small",
+   "rows": 10000,
+   "columns": 10,
+   "file_mib": 0.5874176025390625,
+   "scenario": "write",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 0.43296579999878304,
+   "peak_mib": 33.953125,
+   "cpu_seconds": 0.40625,
    "cells": 100000
   },
   {
@@ -177,9 +229,9 @@
    "scenario": "write",
    "library": "wolfxl (write_only)",
    "runs": 3,
-   "seconds": 0.8983914000000368,
-   "peak_mib": 40.44921875,
-   "cpu_seconds": 0.828125,
+   "seconds": 0.9530567999972845,
+   "peak_mib": 41.26953125,
+   "cpu_seconds": 0.859375,
    "cells": 100000
   },
   {
@@ -190,9 +242,9 @@
    "scenario": "write",
    "library": "wolfxl",
    "runs": 3,
-   "seconds": 0.8179464999998345,
-   "peak_mib": 63.79296875,
-   "cpu_seconds": 0.78125,
+   "seconds": 0.8255934999979218,
+   "peak_mib": 63.89453125,
+   "cpu_seconds": 0.75,
    "cells": 100000
   },
   {
@@ -203,9 +255,9 @@
    "scenario": "write",
    "library": "oxlsx",
    "runs": 1,
-   "seconds": 12.003680700000132,
-   "peak_mib": 112.3984375,
-   "cpu_seconds": 11.984375,
+   "seconds": 11.401548100002401,
+   "peak_mib": 112.1328125,
+   "cpu_seconds": 11.265625,
    "cells": 100000
   },
   {
@@ -216,9 +268,9 @@
    "scenario": "write",
    "library": "XlsxWriter (constant_memory)",
    "runs": 3,
-   "seconds": 0.9246468999999706,
-   "peak_mib": 43.41015625,
-   "cpu_seconds": 0.875,
+   "seconds": 0.9089128999985405,
+   "peak_mib": 43.25390625,
+   "cpu_seconds": 0.84375,
    "cells": 100000
   },
   {
@@ -229,9 +281,9 @@
    "scenario": "write",
    "library": "XlsxWriter",
    "runs": 3,
-   "seconds": 0.8609218999999939,
-   "peak_mib": 44.75390625,
-   "cpu_seconds": 0.859375,
+   "seconds": 0.854820300002757,
+   "peak_mib": 45.34375,
+   "cpu_seconds": 0.8125,
    "cells": 100000
   },
   {
@@ -242,9 +294,9 @@
    "scenario": "write",
    "library": "openpyxl (write_only)",
    "runs": 3,
-   "seconds": 1.6894124000000375,
-   "peak_mib": 33.2734375,
-   "cpu_seconds": 1.640625,
+   "seconds": 1.6657096999988426,
+   "peak_mib": 33.7109375,
+   "cpu_seconds": 1.609375,
    "cells": 100000
   },
   {
@@ -255,9 +307,9 @@
    "scenario": "write",
    "library": "openpyxl",
    "runs": 3,
-   "seconds": 1.6807693999999174,
-   "peak_mib": 67.56640625,
-   "cpu_seconds": 1.625,
+   "seconds": 1.6031565000012051,
+   "peak_mib": 68.3515625,
+   "cpu_seconds": 1.546875,
    "cells": 100000
   },
   {
@@ -266,11 +318,24 @@
    "columns": 10,
    "file_mib": 0.5874176025390625,
    "scenario": "edit",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 0.5979606999999305,
-   "peak_mib": 31.35546875,
-   "cpu_seconds": 0.5625,
+   "seconds": 0.44695539999520406,
+   "peak_mib": 28.81640625,
+   "cpu_seconds": 0.359375,
+   "cells": 1100
+  },
+  {
+   "size": "small",
+   "rows": 10000,
+   "columns": 10,
+   "file_mib": 0.5874176025390625,
+   "scenario": "edit",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 0.6626719999985653,
+   "peak_mib": 31.01171875,
+   "cpu_seconds": 0.59375,
    "cells": 1100
   },
   {
@@ -281,9 +346,9 @@
    "scenario": "edit",
    "library": "wolfxl (modify)",
    "runs": 3,
-   "seconds": 1.5070307000000867,
-   "peak_mib": 78.57421875,
-   "cpu_seconds": 1.46875,
+   "seconds": 1.8332423999963794,
+   "peak_mib": 79.1015625,
+   "cpu_seconds": 1.734375,
    "cells": 1100
   },
   {
@@ -294,9 +359,9 @@
    "scenario": "edit",
    "library": "oxlsx",
    "runs": 3,
-   "seconds": 0.798051199999918,
-   "peak_mib": 98.93359375,
-   "cpu_seconds": 0.765625,
+   "seconds": 1.1176559000014095,
+   "peak_mib": 98.7578125,
+   "cpu_seconds": 1.046875,
    "cells": 1100
   },
   {
@@ -307,9 +372,9 @@
    "scenario": "edit",
    "library": "openpyxl",
    "runs": 3,
-   "seconds": 2.3079897000002347,
-   "peak_mib": 82.1015625,
-   "cpu_seconds": 2.28125,
+   "seconds": 2.5765813999969396,
+   "peak_mib": 81.8671875,
+   "cpu_seconds": 2.453125,
    "cells": 1100
   },
   {
@@ -318,11 +383,11 @@
    "columns": 10,
    "file_mib": 5.952552795410156,
    "scenario": "read",
-   "library": "crabxl (read_only)",
+   "library": "crabxl (Reader)",
    "runs": 3,
-   "seconds": 1.0513405000001512,
-   "peak_mib": 34.60546875,
-   "cpu_seconds": 1.046875,
+   "seconds": 1.0470291000019643,
+   "peak_mib": 34.640625,
+   "cpu_seconds": 1.0,
    "cells": 1000000
   },
   {
@@ -331,11 +396,37 @@
    "columns": 10,
    "file_mib": 5.952552795410156,
    "scenario": "read",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 1.082062400000268,
-   "peak_mib": 77.96484375,
-   "cpu_seconds": 1.046875,
+   "seconds": 0.797257800004445,
+   "peak_mib": 80.703125,
+   "cpu_seconds": 0.765625,
+   "cells": 1000000
+  },
+  {
+   "size": "medium",
+   "rows": 100000,
+   "columns": 10,
+   "file_mib": 5.952552795410156,
+   "scenario": "read",
+   "library": "crabxl.openpyxl (read_only)",
+   "runs": 3,
+   "seconds": 0.8315620000066701,
+   "peak_mib": 34.01171875,
+   "cpu_seconds": 0.8125,
+   "cells": 1000000
+  },
+  {
+   "size": "medium",
+   "rows": 100000,
+   "columns": 10,
+   "file_mib": 5.952552795410156,
+   "scenario": "read",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 0.8847124999956577,
+   "peak_mib": 77.42578125,
+   "cpu_seconds": 0.875,
    "cells": 1000000
   },
   {
@@ -346,9 +437,9 @@
    "scenario": "read",
    "library": "wolfxl (read_only)",
    "runs": 3,
-   "seconds": 1.3726966999997785,
-   "peak_mib": 61.5,
-   "cpu_seconds": 1.3125,
+   "seconds": 1.4080019000030006,
+   "peak_mib": 61.59765625,
+   "cpu_seconds": 1.328125,
    "cells": 1000000
   },
   {
@@ -359,9 +450,9 @@
    "scenario": "read",
    "library": "wolfxl",
    "runs": 3,
-   "seconds": 1.6475344999998924,
-   "peak_mib": 61.81640625,
-   "cpu_seconds": 1.625,
+   "seconds": 1.9386080000040238,
+   "peak_mib": 61.98828125,
+   "cpu_seconds": 1.859375,
    "cells": 1000000
   },
   {
@@ -372,9 +463,9 @@
    "scenario": "read",
    "library": "oxlsx",
    "runs": 3,
-   "seconds": 3.7726879000001645,
-   "peak_mib": 1472.27734375,
-   "cpu_seconds": 3.703125,
+   "seconds": 4.205903299996862,
+   "peak_mib": 1472.15234375,
+   "cpu_seconds": 4.140625,
    "cells": 1000000
   },
   {
@@ -385,9 +476,9 @@
    "scenario": "read",
    "library": "python-calamine (iter_rows)",
    "runs": 3,
-   "seconds": 0.8458985000002031,
-   "peak_mib": 95.00390625,
-   "cpu_seconds": 0.828125,
+   "seconds": 0.9522484999979497,
+   "peak_mib": 94.640625,
+   "cpu_seconds": 0.875,
    "cells": 1000000
   },
   {
@@ -398,9 +489,9 @@
    "scenario": "read",
    "library": "python-calamine",
    "runs": 3,
-   "seconds": 0.8824864999996862,
-   "peak_mib": 105.5546875,
-   "cpu_seconds": 0.859375,
+   "seconds": 0.9387126000001444,
+   "peak_mib": 105.8203125,
+   "cpu_seconds": 0.90625,
    "cells": 1000000
   },
   {
@@ -411,9 +502,9 @@
    "scenario": "read",
    "library": "fastexcel",
    "runs": 3,
-   "seconds": 0.6550600000000486,
-   "peak_mib": 97.05859375,
-   "cpu_seconds": 0.65625,
+   "seconds": 0.6647652999963611,
+   "peak_mib": 96.94140625,
+   "cpu_seconds": 0.640625,
    "cells": 1000000
   },
   {
@@ -422,11 +513,11 @@
    "columns": 10,
    "file_mib": 5.952552795410156,
    "scenario": "write",
-   "library": "crabxl (write_only)",
+   "library": "crabxl (Writer)",
    "runs": 3,
-   "seconds": 1.5413358999999218,
-   "peak_mib": 31.6640625,
-   "cpu_seconds": 1.5,
+   "seconds": 1.6051710000028834,
+   "peak_mib": 27.1953125,
+   "cpu_seconds": 1.453125,
    "cells": 1000000
   },
   {
@@ -435,11 +526,37 @@
    "columns": 10,
    "file_mib": 5.952552795410156,
    "scenario": "write",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 1.5314706999997725,
-   "peak_mib": 78.66796875,
-   "cpu_seconds": 1.484375,
+   "seconds": 1.6849284000054467,
+   "peak_mib": 75.796875,
+   "cpu_seconds": 1.609375,
+   "cells": 1000000
+  },
+  {
+   "size": "medium",
+   "rows": 100000,
+   "columns": 10,
+   "file_mib": 5.952552795410156,
+   "scenario": "write",
+   "library": "crabxl.openpyxl (write_only)",
+   "runs": 3,
+   "seconds": 1.740109799997299,
+   "peak_mib": 30.63671875,
+   "cpu_seconds": 1.6875,
+   "cells": 1000000
+  },
+  {
+   "size": "medium",
+   "rows": 100000,
+   "columns": 10,
+   "file_mib": 5.952552795410156,
+   "scenario": "write",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 1.7101572999963537,
+   "peak_mib": 75.91796875,
+   "cpu_seconds": 1.65625,
    "cells": 1000000
   },
   {
@@ -450,9 +567,9 @@
    "scenario": "write",
    "library": "wolfxl (write_only)",
    "runs": 3,
-   "seconds": 2.297973799999909,
-   "peak_mib": 49.640625,
-   "cpu_seconds": 2.109375,
+   "seconds": 2.5420446999996784,
+   "peak_mib": 49.8515625,
+   "cpu_seconds": 2.484375,
    "cells": 1000000
   },
   {
@@ -463,9 +580,9 @@
    "scenario": "write",
    "library": "wolfxl",
    "runs": 3,
-   "seconds": 1.7587350999997398,
-   "peak_mib": 298.93359375,
-   "cpu_seconds": 1.71875,
+   "seconds": 2.2227917999989586,
+   "peak_mib": 298.578125,
+   "cpu_seconds": 2.046875,
    "cells": 1000000
   },
   {
@@ -475,8 +592,7 @@
    "file_mib": 5.952552795410156,
    "scenario": "write",
    "library": "oxlsx",
-   "timeout": 120,
-   "estimated": true
+   "timeout": 120
   },
   {
    "size": "medium",
@@ -486,9 +602,9 @@
    "scenario": "write",
    "library": "XlsxWriter (constant_memory)",
    "runs": 3,
-   "seconds": 5.1400329000002785,
-   "peak_mib": 42.51953125,
-   "cpu_seconds": 5.078125,
+   "seconds": 5.712802499998361,
+   "peak_mib": 43.29296875,
+   "cpu_seconds": 5.5625,
    "cells": 1000000
   },
   {
@@ -499,8 +615,8 @@
    "scenario": "write",
    "library": "XlsxWriter",
    "runs": 3,
-   "seconds": 4.953086200000143,
-   "peak_mib": 183.265625,
+   "seconds": 4.977327900000091,
+   "peak_mib": 183.03125,
    "cpu_seconds": 4.90625,
    "cells": 1000000
   },
@@ -510,11 +626,24 @@
    "columns": 10,
    "file_mib": 5.952552795410156,
    "scenario": "edit",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "runs": 3,
-   "seconds": 2.0686436000000867,
-   "peak_mib": 38.98046875,
-   "cpu_seconds": 2.03125,
+   "seconds": 1.7940810000000056,
+   "peak_mib": 35.36328125,
+   "cpu_seconds": 1.75,
+   "cells": 2000
+  },
+  {
+   "size": "medium",
+   "rows": 100000,
+   "columns": 10,
+   "file_mib": 5.952552795410156,
+   "scenario": "edit",
+   "library": "crabxl.openpyxl",
+   "runs": 3,
+   "seconds": 2.2054277999995975,
+   "peak_mib": 36.66796875,
+   "cpu_seconds": 2.125,
    "cells": 2000
   },
   {
@@ -525,9 +654,9 @@
    "scenario": "edit",
    "library": "wolfxl (modify)",
    "runs": 3,
-   "seconds": 4.51429619999999,
-   "peak_mib": 444.578125,
-   "cpu_seconds": 4.4375,
+   "seconds": 4.812471100005496,
+   "peak_mib": 444.4453125,
+   "cpu_seconds": 4.75,
    "cells": 2000
   },
   {
@@ -538,9 +667,9 @@
    "scenario": "edit",
    "library": "oxlsx",
    "runs": 1,
-   "seconds": 12.35619940000015,
-   "peak_mib": 1261.60546875,
-   "cpu_seconds": 12.21875,
+   "seconds": 13.784424400000717,
+   "peak_mib": 1261.609375,
+   "cpu_seconds": 13.40625,
    "cells": 2000
   },
   {
@@ -549,12 +678,26 @@
    "columns": 41,
    "file_mib": 209.6243896484375,
    "scenario": "read",
-   "library": "crabxl (read_only)",
+   "library": "crabxl (Reader)",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 15.47589569999991,
-   "peak_mib": 166.70703125,
-   "cpu_seconds": 14.53125,
+   "seconds": 18.408094100006565,
+   "peak_mib": 193.44140625,
+   "cpu_seconds": 18.09375,
+   "cells": 28056975
+  },
+  {
+   "size": "nyc311",
+   "rows": 1000001,
+   "columns": 41,
+   "file_mib": 209.6243896484375,
+   "scenario": "read",
+   "library": "crabxl.openpyxl (read_only)",
+   "expected_cells": 28056975,
+   "runs": 1,
+   "seconds": 13.890074499999173,
+   "peak_mib": 165.26171875,
+   "cpu_seconds": 13.765625,
    "cells": 28056975
   },
   {
@@ -566,9 +709,9 @@
    "library": "wolfxl (read_only)",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 21.211941699999898,
-   "peak_mib": 801.55859375,
-   "cpu_seconds": 21.09375,
+   "seconds": 22.124657500004105,
+   "peak_mib": 801.625,
+   "cpu_seconds": 21.859375,
    "cells": 28056975
   },
   {
@@ -580,9 +723,9 @@
    "library": "python-calamine (iter_rows)",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 23.185156300000017,
-   "peak_mib": 2500.1171875,
-   "cpu_seconds": 23.140625,
+   "seconds": 24.341830199999094,
+   "peak_mib": 2500.07421875,
+   "cpu_seconds": 24.1875,
    "cells": 28056975
   },
   {
@@ -594,9 +737,9 @@
    "library": "fastexcel",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 17.457019899999977,
-   "peak_mib": 2656.26171875,
-   "cpu_seconds": 17.390625,
+   "seconds": 17.246724299999187,
+   "peak_mib": 2658.6953125,
+   "cpu_seconds": 17.140625,
    "cells": 28056975
   },
   {
@@ -605,12 +748,26 @@
    "columns": 41,
    "file_mib": 209.6243896484375,
    "scenario": "read",
-   "library": "crabxl",
+   "library": "crabxl (Workbook)",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 17.70474439999998,
-   "peak_mib": 1830.1015625,
-   "cpu_seconds": 17.546875,
+   "seconds": 19.9946964999981,
+   "peak_mib": 1865.69140625,
+   "cpu_seconds": 19.796875,
+   "cells": 28056975
+  },
+  {
+   "size": "nyc311",
+   "rows": 1000001,
+   "columns": 41,
+   "file_mib": 209.6243896484375,
+   "scenario": "read",
+   "library": "crabxl.openpyxl",
+   "expected_cells": 28056975,
+   "runs": 1,
+   "seconds": 17.785027899997658,
+   "peak_mib": 1829.40625,
+   "cpu_seconds": 17.453125,
    "cells": 28056975
   },
   {
@@ -622,9 +779,9 @@
    "library": "python-calamine",
    "expected_cells": 28056975,
    "runs": 1,
-   "seconds": 26.0700482000002,
-   "peak_mib": 4022.859375,
-   "cpu_seconds": 25.890625,
+   "seconds": 26.716212999999698,
+   "peak_mib": 4022.87890625,
+   "cpu_seconds": 26.40625,
    "cells": 28056975
   }
  ]

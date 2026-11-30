@@ -1,7 +1,7 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.13"
 # dependencies = [
-#     "crabxl>=0.3.0",
+#     "crabxl[openpyxl]>=0.6.0",
 #     "wolfxl",
 #     "oxlsx",
 #     "python-calamine",

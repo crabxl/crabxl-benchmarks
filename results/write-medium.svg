@@ -1,38 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="250" viewBox="0 0 890 250" font-family="system-ui, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="310" viewBox="0 0 890 310" font-family="system-ui, sans-serif" font-size="13">
 <style>text{fill:#334}.t{font-weight:600}.crabxl{fill:#e8590c}.other{fill:#8a94a6}@media (prefers-color-scheme: dark){text{fill:#dde}.other{fill:#6b7385}}</style>
 <text class="t" x="230" y="20">Time (s, lower is better)</text>
-<text x="220" y="50" text-anchor="end">crabxl (write_only)</text>
-<rect class="crabxl" x="230" y="34" width="69.0" height="22" rx="3"/>
-<text x="305.0" y="50">1.54</text>
-<text x="220" y="80" text-anchor="end">crabxl</text>
-<rect class="crabxl" x="230" y="64" width="68.5" height="22" rx="3"/>
-<text x="304.5" y="80">1.53</text>
-<text x="220" y="110" text-anchor="end">wolfxl (write_only)</text>
-<rect class="other" x="230" y="94" width="102.8" height="22" rx="3"/>
-<text x="338.8" y="110">2.30</text>
-<text x="220" y="140" text-anchor="end">wolfxl</text>
-<rect class="other" x="230" y="124" width="78.7" height="22" rx="3"/>
-<text x="314.7" y="140">1.76</text>
-<text x="220" y="170" text-anchor="end">oxlsx</text>
-<text x="230" y="170">timeout</text>
-<text x="220" y="200" text-anchor="end">XlsxWriter (constant_memory)</text>
-<rect class="other" x="230" y="184" width="230.0" height="22" rx="3"/>
-<text x="466.0" y="200">5.14</text>
-<text x="220" y="230" text-anchor="end">XlsxWriter</text>
-<rect class="other" x="230" y="214" width="221.6" height="22" rx="3"/>
-<text x="457.6" y="230">4.95</text>
+<text x="220" y="50" text-anchor="end">crabxl (Writer)</text>
+<rect class="crabxl" x="230" y="34" width="64.6" height="22" rx="3"/>
+<text x="300.6" y="50">1.61</text>
+<text x="220" y="80" text-anchor="end">crabxl (Workbook)</text>
+<rect class="crabxl" x="230" y="64" width="67.8" height="22" rx="3"/>
+<text x="303.8" y="80">1.68</text>
+<text x="220" y="110" text-anchor="end">crabxl.openpyxl (write_only)</text>
+<rect class="crabxl" x="230" y="94" width="70.1" height="22" rx="3"/>
+<text x="306.1" y="110">1.74</text>
+<text x="220" y="140" text-anchor="end">crabxl.openpyxl</text>
+<rect class="crabxl" x="230" y="124" width="68.9" height="22" rx="3"/>
+<text x="304.9" y="140">1.71</text>
+<text x="220" y="170" text-anchor="end">wolfxl (write_only)</text>
+<rect class="other" x="230" y="154" width="102.3" height="22" rx="3"/>
+<text x="338.3" y="170">2.54</text>
+<text x="220" y="200" text-anchor="end">wolfxl</text>
+<rect class="other" x="230" y="184" width="89.5" height="22" rx="3"/>
+<text x="325.5" y="200">2.22</text>
+<text x="220" y="230" text-anchor="end">oxlsx</text>
+<text x="230" y="230">timeout</text>
+<text x="220" y="260" text-anchor="end">XlsxWriter (constant_memory)</text>
+<rect class="other" x="230" y="244" width="230.0" height="22" rx="3"/>
+<text x="466.0" y="260">5.71</text>
+<text x="220" y="290" text-anchor="end">XlsxWriter</text>
+<rect class="other" x="230" y="274" width="200.4" height="22" rx="3"/>
+<text x="436.4" y="290">4.98</text>
 <text class="t" x="560" y="20">Peak memory (MiB, lower is better)</text>
-<rect class="crabxl" x="560" y="34" width="24.4" height="22" rx="3"/>
-<text x="590.4" y="50">32</text>
-<rect class="crabxl" x="560" y="64" width="60.5" height="22" rx="3"/>
-<text x="626.5" y="80">79</text>
-<rect class="other" x="560" y="94" width="38.2" height="22" rx="3"/>
-<text x="604.2" y="110">50</text>
-<rect class="other" x="560" y="124" width="230.0" height="22" rx="3"/>
-<text x="796.0" y="140">299</text>
-<text x="560" y="170">timeout</text>
-<rect class="other" x="560" y="184" width="32.7" height="22" rx="3"/>
-<text x="598.7" y="200">43</text>
-<rect class="other" x="560" y="214" width="141.0" height="22" rx="3"/>
-<text x="707.0" y="230">183</text>
+<rect class="crabxl" x="560" y="34" width="20.9" height="22" rx="3"/>
+<text x="586.9" y="50">27</text>
+<rect class="crabxl" x="560" y="64" width="58.4" height="22" rx="3"/>
+<text x="624.4" y="80">76</text>
+<rect class="crabxl" x="560" y="94" width="23.6" height="22" rx="3"/>
+<text x="589.6" y="110">31</text>
+<rect class="crabxl" x="560" y="124" width="58.5" height="22" rx="3"/>
+<text x="624.5" y="140">76</text>
+<rect class="other" x="560" y="154" width="38.4" height="22" rx="3"/>
+<text x="604.4" y="170">50</text>
+<rect class="other" x="560" y="184" width="230.0" height="22" rx="3"/>
+<text x="796.0" y="200">299</text>
+<text x="560" y="230">timeout</text>
+<rect class="other" x="560" y="244" width="33.3" height="22" rx="3"/>
+<text x="599.3" y="260">43</text>
+<rect class="other" x="560" y="274" width="141.0" height="22" rx="3"/>
+<text x="707.0" y="290">183</text>
 </svg>

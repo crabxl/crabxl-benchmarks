@@ -1,50 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="310" viewBox="0 0 890 310" font-family="system-ui, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="370" viewBox="0 0 890 370" font-family="system-ui, sans-serif" font-size="13">
 <style>text{fill:#334}.t{font-weight:600}.crabxl{fill:#e8590c}.other{fill:#8a94a6}@media (prefers-color-scheme: dark){text{fill:#dde}.other{fill:#6b7385}}</style>
 <text class="t" x="230" y="20">Time (s, lower is better)</text>
-<text x="220" y="50" text-anchor="end">crabxl (write_only)</text>
-<rect class="crabxl" x="230" y="34" width="13.7" height="22" rx="3"/>
-<text x="249.7" y="50">0.72</text>
-<text x="220" y="80" text-anchor="end">crabxl</text>
-<rect class="crabxl" x="230" y="64" width="9.9" height="22" rx="3"/>
-<text x="245.9" y="80">0.52</text>
-<text x="220" y="110" text-anchor="end">wolfxl (write_only)</text>
-<rect class="other" x="230" y="94" width="17.2" height="22" rx="3"/>
-<text x="253.2" y="110">0.90</text>
-<text x="220" y="140" text-anchor="end">wolfxl</text>
-<rect class="other" x="230" y="124" width="15.7" height="22" rx="3"/>
-<text x="251.7" y="140">0.82</text>
-<text x="220" y="170" text-anchor="end">oxlsx</text>
-<rect class="other" x="230" y="154" width="230.0" height="22" rx="3"/>
-<text x="466.0" y="170">12.00</text>
-<text x="220" y="200" text-anchor="end">XlsxWriter (constant_memory)</text>
-<rect class="other" x="230" y="184" width="17.7" height="22" rx="3"/>
-<text x="253.7" y="200">0.92</text>
-<text x="220" y="230" text-anchor="end">XlsxWriter</text>
-<rect class="other" x="230" y="214" width="16.5" height="22" rx="3"/>
-<text x="252.5" y="230">0.86</text>
-<text x="220" y="260" text-anchor="end">openpyxl (write_only)</text>
-<rect class="other" x="230" y="244" width="32.4" height="22" rx="3"/>
-<text x="268.4" y="260">1.69</text>
-<text x="220" y="290" text-anchor="end">openpyxl</text>
-<rect class="other" x="230" y="274" width="32.2" height="22" rx="3"/>
-<text x="268.2" y="290">1.68</text>
+<text x="220" y="50" text-anchor="end">crabxl (Writer)</text>
+<rect class="crabxl" x="230" y="34" width="7.2" height="22" rx="3"/>
+<text x="243.2" y="50">0.36</text>
+<text x="220" y="80" text-anchor="end">crabxl (Workbook)</text>
+<rect class="crabxl" x="230" y="64" width="7.5" height="22" rx="3"/>
+<text x="243.5" y="80">0.37</text>
+<text x="220" y="110" text-anchor="end">crabxl.openpyxl (write_only)</text>
+<rect class="crabxl" x="230" y="94" width="12.0" height="22" rx="3"/>
+<text x="248.0" y="110">0.59</text>
+<text x="220" y="140" text-anchor="end">crabxl.openpyxl</text>
+<rect class="crabxl" x="230" y="124" width="8.7" height="22" rx="3"/>
+<text x="244.7" y="140">0.43</text>
+<text x="220" y="170" text-anchor="end">wolfxl (write_only)</text>
+<rect class="other" x="230" y="154" width="19.2" height="22" rx="3"/>
+<text x="255.2" y="170">0.95</text>
+<text x="220" y="200" text-anchor="end">wolfxl</text>
+<rect class="other" x="230" y="184" width="16.7" height="22" rx="3"/>
+<text x="252.7" y="200">0.83</text>
+<text x="220" y="230" text-anchor="end">oxlsx</text>
+<rect class="other" x="230" y="214" width="230.0" height="22" rx="3"/>
+<text x="466.0" y="230">11.40</text>
+<text x="220" y="260" text-anchor="end">XlsxWriter (constant_memory)</text>
+<rect class="other" x="230" y="244" width="18.3" height="22" rx="3"/>
+<text x="254.3" y="260">0.91</text>
+<text x="220" y="290" text-anchor="end">XlsxWriter</text>
+<rect class="other" x="230" y="274" width="17.2" height="22" rx="3"/>
+<text x="253.2" y="290">0.85</text>
+<text x="220" y="320" text-anchor="end">openpyxl (write_only)</text>
+<rect class="other" x="230" y="304" width="33.6" height="22" rx="3"/>
+<text x="269.6" y="320">1.67</text>
+<text x="220" y="350" text-anchor="end">openpyxl</text>
+<rect class="other" x="230" y="334" width="32.3" height="22" rx="3"/>
+<text x="268.3" y="350">1.60</text>
 <text class="t" x="560" y="20">Peak memory (MiB, lower is better)</text>
-<rect class="crabxl" x="560" y="34" width="63.7" height="22" rx="3"/>
-<text x="629.7" y="50">31</text>
-<rect class="crabxl" x="560" y="64" width="73.0" height="22" rx="3"/>
-<text x="639.0" y="80">36</text>
-<rect class="other" x="560" y="94" width="82.8" height="22" rx="3"/>
-<text x="648.8" y="110">40</text>
-<rect class="other" x="560" y="124" width="130.5" height="22" rx="3"/>
-<text x="696.5" y="140">64</text>
-<rect class="other" x="560" y="154" width="230.0" height="22" rx="3"/>
-<text x="796.0" y="170">112</text>
-<rect class="other" x="560" y="184" width="88.8" height="22" rx="3"/>
-<text x="654.8" y="200">43</text>
-<rect class="other" x="560" y="214" width="91.6" height="22" rx="3"/>
-<text x="657.6" y="230">45</text>
-<rect class="other" x="560" y="244" width="68.1" height="22" rx="3"/>
-<text x="634.1" y="260">33</text>
-<rect class="other" x="560" y="274" width="138.3" height="22" rx="3"/>
-<text x="704.3" y="290">68</text>
+<rect class="crabxl" x="560" y="34" width="56.2" height="22" rx="3"/>
+<text x="622.2" y="50">27</text>
+<rect class="crabxl" x="560" y="64" width="69.1" height="22" rx="3"/>
+<text x="635.1" y="80">34</text>
+<rect class="crabxl" x="560" y="94" width="62.7" height="22" rx="3"/>
+<text x="628.7" y="110">31</text>
+<rect class="crabxl" x="560" y="124" width="69.6" height="22" rx="3"/>
+<text x="635.6" y="140">34</text>
+<rect class="other" x="560" y="154" width="84.6" height="22" rx="3"/>
+<text x="650.6" y="170">41</text>
+<rect class="other" x="560" y="184" width="131.1" height="22" rx="3"/>
+<text x="697.1" y="200">64</text>
+<rect class="other" x="560" y="214" width="230.0" height="22" rx="3"/>
+<text x="796.0" y="230">112</text>
+<rect class="other" x="560" y="244" width="88.7" height="22" rx="3"/>
+<text x="654.7" y="260">43</text>
+<rect class="other" x="560" y="274" width="93.0" height="22" rx="3"/>
+<text x="659.0" y="290">45</text>
+<rect class="other" x="560" y="304" width="69.1" height="22" rx="3"/>
+<text x="635.1" y="320">34</text>
+<rect class="other" x="560" y="334" width="140.2" height="22" rx="3"/>
+<text x="706.2" y="350">68</text>
 </svg>
