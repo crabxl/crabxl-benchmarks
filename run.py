@@ -355,24 +355,24 @@ def measure(command, env, runs, warm):
     largest of them, so the remaining runs cannot move it further than that.
     """
     measured = []
-    if warm:
-        result = run(command, env)
-        if result is None:
-            return {"timeout": TIMEOUT}
-        if result[0] > SLOW_CASE:
-            measured.append(result)
-    while not measured or (
-        len(measured) < runs
-        and measured[0][0] <= SLOW_CASE
-        and not settled(measured, runs)
-    ):
-        try:
+    try:
+        if warm:
             result = run(command, env)
-        except RuntimeError as error:
-            return {"error": str(error).strip().splitlines()[-1]}
-        if result is None:
-            return {"timeout": TIMEOUT}
-        measured.append(result)
+            if result is None:
+                return {"timeout": TIMEOUT}
+            if result[0] > SLOW_CASE:
+                measured.append(result)
+        while not measured or (
+            len(measured) < runs
+            and measured[0][0] <= SLOW_CASE
+            and not settled(measured, runs)
+        ):
+            result = run(command, env)
+            if result is None:
+                return {"timeout": TIMEOUT}
+            measured.append(result)
+    except RuntimeError as error:
+        return {"error": str(error).strip().splitlines()[-1]}
     return {
         "runs": len(measured),
         "seconds": statistics.median(m[0] for m in measured),
