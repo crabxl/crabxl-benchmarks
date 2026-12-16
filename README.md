@@ -77,8 +77,10 @@ differently. All readers read the first worksheet.
 
 - Each case runs in a new Python process. Time is the wall time of the whole
   process, including interpreter start-up and imports. Memory is the peak
-  resident memory of the process (`PeakWorkingSetSize` on Windows,
-  `ru_maxrss` on Linux and macOS). The tables also show the CPU time (user
+  resident memory of the process (`PeakWorkingSetSize` on Windows, `VmHWM`
+  on Linux and `ru_maxrss` on macOS). On Linux the case reads its own `VmHWM`
+  when it finishes, because the `ru_maxrss` of a child includes the memory of
+  the parent that started it. The tables also show the CPU time (user
   plus kernel) of the process.
 - On Windows, the suite starts the base interpreter directly with the virtual
   environment on `PYTHONPATH`. The `python.exe` of a virtual environment is a

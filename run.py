@@ -33,6 +33,7 @@ import platform
 import statistics
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -321,6 +322,10 @@ def worker(args):
     else:
         cells = edit(library, Path(rest[0]), Path(rest[1]), int(rest[2]))
     print(cells)
+    if sys.platform == "linux":
+        # The parent's wait4 ru_maxrss would include the RSS of the forked parent.
+        status = Path("/proc/self/status").read_text()
+        print(int(status.split("VmHWM:")[1].split()[0]) * 1024)
 
 
 # ---------------------------------------------------------------- measurement
@@ -429,17 +434,28 @@ def run(command, env=None):
         code = process.returncode
         used = cpu_time(process)
     else:
-        # shortcut: no timeout on POSIX; wait4 is the only way to read child peak RSS.
-        out, err = process.stdout.read(), process.stderr.read()
+        # wait4 reads the CPU time of the child, so the child is reaped by hand
+        # and killed by a timer instead of by communicate(timeout=...).
+        timer = threading.Timer(TIMEOUT, process.kill)
+        timer.start()
+        reader = threading.Thread(target=lambda: setattr(process, "err", process.stderr.read()))
+        reader.start()
+        out = process.stdout.read()
+        reader.join()
         _, status, usage = os.wait4(process.pid, 0)
         seconds = time.perf_counter() - start
-        code = os.waitstatus_to_exitcode(status)
-        scale = 1 if sys.platform == "darwin" else 1024
-        process.peak = usage.ru_maxrss * scale
+        timer.cancel()
+        process.returncode = code = os.waitstatus_to_exitcode(status)
+        if seconds >= TIMEOUT:
+            return None
+        err = process.err
+        process.peak = usage.ru_maxrss  # bytes on macOS
         used = usage.ru_utime + usage.ru_stime
     if code != 0:
         raise RuntimeError(f"{command} failed: {err.decode(errors='replace')}")
-    return seconds, peak_memory(process), used, out.decode().strip()
+    lines = out.decode().split()
+    peak = int(lines[1]) if sys.platform == "linux" else peak_memory(process)
+    return seconds, peak, used, lines[0]
 
 
 def machine():
