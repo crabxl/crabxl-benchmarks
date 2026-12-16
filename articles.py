@@ -44,7 +44,10 @@ def cases(lib):
     side = styles.Side(style="thin")
 
     def read_cells(sheet):
-        assert sum(1 for row in sheet.iter_rows() for c in row if c.value is not None) == ROWS * COLS
+        assert (
+            sum(1 for row in sheet.iter_rows() for c in row if c.value is not None)
+            == ROWS * COLS
+        )
 
     def write_cells(_):
         sheet = lib.Workbook().active
@@ -101,7 +104,12 @@ def measure(setup, work):
 
 
 if __name__ == "__main__":
-    print("openpyxl", version("openpyxl"), "crabxl-openpyxl", version("crabxl-openpyxl"))
+    print(
+        "openpyxl", version("openpyxl"), "crabxl-openpyxl", version("crabxl-openpyxl")
+    )
     libs = [importlib.import_module(n) for n in ("openpyxl", "crabxl_openpyxl")]
     for theirs, ours in zip(*map(cases, libs)):
-        print(f"| {theirs[0]} | {measure(*theirs[1:]):.2f} | {measure(*ours[1:]):.2f} |", flush=True)
+        print(
+            f"| {theirs[0]} | {measure(*theirs[1:]):.2f} | {measure(*ours[1:]):.2f} |",
+            flush=True,
+        )

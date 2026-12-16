@@ -97,7 +97,13 @@ SCENARIOS = {
         "openpyxl (write_only)",
         "openpyxl",
     ],
-    "edit": ["crabxl (Workbook)", "crabxl.openpyxl", "wolfxl (modify)", "oxlsx", "openpyxl"],
+    "edit": [
+        "crabxl (Workbook)",
+        "crabxl.openpyxl",
+        "wolfxl (modify)",
+        "oxlsx",
+        "openpyxl",
+    ],
 }
 
 
@@ -438,7 +444,9 @@ def run(command, env=None):
         # and killed by a timer instead of by communicate(timeout=...).
         timer = threading.Timer(TIMEOUT, process.kill)
         timer.start()
-        reader = threading.Thread(target=lambda: setattr(process, "err", process.stderr.read()))
+        reader = threading.Thread(
+            target=lambda: setattr(process, "err", process.stderr.read())
+        )
         reader.start()
         out = process.stdout.read()
         reader.join()
