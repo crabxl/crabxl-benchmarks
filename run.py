@@ -30,6 +30,7 @@ import datetime
 import json
 import os
 import platform
+import signal
 import statistics
 import subprocess
 import sys
@@ -442,7 +443,9 @@ def run(command, env=None):
     else:
         # wait4 reads the CPU time of the child, so the child is reaped by hand
         # and killed by a timer instead of by communicate(timeout=...).
-        timer = threading.Timer(TIMEOUT, process.kill)
+        # os.kill, not Popen.kill: Popen polls first and could reap the child
+        # before wait4 does.
+        timer = threading.Timer(TIMEOUT, os.kill, (process.pid, signal.SIGKILL))
         timer.start()
         reader = threading.Thread(
             target=lambda: setattr(process, "err", process.stderr.read())
