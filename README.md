@@ -95,6 +95,8 @@ differently. All readers read the first worksheet.
 - Every case runs single-threaded: the process starts suspended and is pinned
   to the same single logical CPU for every library before it runs any code.
 - wolfxl's safety limits, which reject large files, are raised.
+- The write and edit tables also show the size of the saved file, because the
+  libraries compress at different levels.
 - Every case prints the number of cells it handled. Check `cells` in
   `results.json` to confirm that all libraries did the same work.
 - A case that takes more than 2 minutes is shown as a timeout. A case that

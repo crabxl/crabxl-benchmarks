@@ -35,6 +35,7 @@ import statistics
 import subprocess
 import sys
 import time
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -530,7 +531,7 @@ def run(command, env=None):
 
 
 def machine():
-    """The operating system and CPU name."""
+    """The CPU name."""
     name = platform.processor() or platform.machine()
     if os.name == "nt":
         import winreg
@@ -538,7 +539,44 @@ def machine():
         key = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
             name = winreg.QueryValueEx(handle, "ProcessorNameString")[0].strip()
-    return f"{platform.system()} {platform.release()}, {name}"
+    elif sys.platform == "linux":
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                name = line.split(":", 1)[1].strip()
+                break
+    elif sys.platform == "darwin":
+        command = ["sysctl", "-n", "machdep.cpu.brand_string"]
+        name = subprocess.run(
+            command, check=False, capture_output=True, text=True
+        ).stdout.strip()
+    return name
+
+
+def operating_system():
+    if sys.platform == "linux":
+        try:
+            return platform.freedesktop_os_release()["PRETTY_NAME"]
+        except OSError:
+            pass
+    if sys.platform == "darwin":
+        return f"macOS {platform.mac_ver()[0]}"
+    return f"{platform.system()} {platform.release()}"
+
+
+def memory_gib():
+    """Installed memory in GiB."""
+    if os.name == "nt":
+
+        class Status(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                (name, ctypes.c_ulonglong)
+                for name in ("total", "free", "a", "b", "c", "d", "e")
+            ]
+
+        status = Status(length=ctypes.sizeof(Status))
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+        return status.total / 2**30
+    return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
 
 
 def versions():
@@ -647,6 +685,8 @@ def main():
                     warm = (scenario, library) not in warmed
                     warmed.add((scenario, library))
                     record.update(measure(command, env, args.runs, warm))
+                    if "seconds" in record and output.exists():
+                        record["output_mib"] = output.stat().st_size / 2**20
                 results.append(check(record))
                 previous[(scenario, library)] = record
                 print(json.dumps(record), flush=True)
@@ -656,8 +696,11 @@ def main():
     print(f"Measured in {minutes} min {seconds} s.", file=sys.stderr)
 
     report = {
+        "date": datetime.date.today().isoformat(),
         "machine": machine(),
+        "os": operating_system(),
         "cpus": os.cpu_count(),
+        "memory_gib": memory_gib(),
         "python": platform.python_version(),
         "versions": versions(),
         "runs": args.runs,
@@ -682,106 +725,211 @@ def main():
 
 
 def write_report(report, title):
+    when = f" on {report['date']}" if "date" in report else ""
+    setup = [report["machine"]]
+    if "memory_gib" in report:
+        setup.append(f"{report['memory_gib']:.0f} GiB")
+    setup += [report[key] for key in ("os",) if key in report]
+    setup.append(f"Python {report['python']}")
     lines = [
         f"# {title} benchmark results",
         "",
         (
-            f"Machine: {report['machine']}. Every library is pinned to the same "
-            f"single logical CPU. Median of up to {report['runs']} runs. Time is the wall "
-            "time of the whole process. Memory is the peak resident memory of the "
-            "process."
+            f"Measured{when} with {', '.join(setup)}. Every library is pinned to "
+            "the same single logical CPU. Time is the wall time of the whole process, including start-up and "
+            "imports. Memory is the peak resident memory of the process. Each value "
+            f"is the median of up to {report['runs']} runs."
+        ),
+        "",
+        (
+            "The × columns compare a library with the fastest library, or the one "
+            "with the lowest peak memory, in the same table. 1.0× is the best."
         ),
         "",
     ]
     if "versions" in report:
-        lines += [
-            f"Python {report['python']}. "
-            + ", ".join(f"{name} {v}" for name, v in report["versions"].items())
-            + ".",
-            "",
-        ]
+        lines += ["| Package | Version |", "|---|---|"]
+        lines += [f"| {name} | {v} |" for name, v in report["versions"].items()]
+        lines.append("")
     groups = {}
     for record in report["results"]:
         groups.setdefault((record["scenario"], record["size"]), []).append(record)
+    lines += summary(groups)
     for (scenario, size), records in groups.items():
-        first = records[0]
-        shape = f"{first['rows']:,} rows × {first.get('columns', 10)} columns"
-        if scenario != "write" and "file_mib" in first:
-            shape += f", {first['file_mib']:,.0f} MiB file"
+        records = ranked(records)
         name = f"{scenario}-{size}"
+        best = {key: low(records, key) for key in ("seconds", "peak_mib")}
+        output = any("output_mib" in r for r in records)
         lines += [
-            f"## {scenario.capitalize()}, {size} ({shape})",
+            f"## {heading(scenario, size, records[0])}",
             "",
             f"![{scenario} {size}]({name}.svg)",
             "",
-            "| Library | Time (s) | CPU time (s) | Peak memory (MiB) |",
-            "|---|---:|---:|---:|",
+            "| Library | Time (s) | × fastest | CPU time (s) | Peak memory (MiB) "
+            "| × lowest | " + ("Output (MiB) | " if output else "") + "Runs |",
+            "|---|---:|---:|---:|---:|---:|" + ("---:|" if output else "") + "---:|",
         ]
         for record in records:
             library = record["library"]
-            if "timeout" in record:
-                note = (
-                    " (estimated from the smaller size)"
-                    if record.get("estimated")
-                    else ""
-                )
-                lines.append(f"| {library} | > {record['timeout']}{note} | – | – |")
-            elif "error" in record:
-                lines.append(f"| {library} | failed: {record['error']} | – | – |")
-            else:
-                used = record.get("cpu_seconds")
-                used = "–" if used is None else f"{used:.3f}"
-                lines.append(
-                    f"| {library} | {record['seconds']:.3f} | {used} "
-                    f"| {record['peak_mib']:.1f} |"
-                )
+            if "seconds" not in record:
+                cells = ["–"] * (6 if output else 5)
+                if "timeout" in record:
+                    note = " (estimated)" if record.get("estimated") else ""
+                    cells[0] = f"> {record['timeout']}{note}"
+                else:
+                    cells[0] = f"failed: {record['error']}"
+                lines.append(f"| {library} | " + " | ".join(cells) + " |")
+                continue
+            used = record.get("cpu_seconds")
+            cells = [
+                f"{record['seconds']:.3f}",
+                ratio(record["seconds"], best["seconds"]),
+                "–" if used is None else f"{used:.3f}",
+                f"{record['peak_mib']:.1f}",
+                ratio(record["peak_mib"], best["peak_mib"]),
+            ]
+            if output:
+                size_mib = record.get("output_mib")
+                cells.append("–" if size_mib is None else f"{size_mib:.1f}")
+            cells.append(str(record.get("runs", "–")))
+            lines.append(f"| {library} | " + " | ".join(cells) + " |")
         lines.append("")
-        (RESULTS / f"{name}.svg").write_text(chart(records))
+        if any("timeout" in r and r.get("estimated") for r in records):
+            lines += [
+                (
+                    "Estimated: the case took more than a tenth of the time limit "
+                    "at the smaller size, so it was not run."
+                ),
+                "",
+            ]
+        (RESULTS / f"{name}.svg").write_text(
+            chart(records, heading(scenario, size, records[0]))
+        )
     (RESULTS / "results.md").write_text("\n".join(lines))
 
 
-def chart(records):
+def heading(scenario, size, first):
+    shape = f"{first['rows']:,} rows × {first.get('columns', 10)} columns"
+    if scenario != "write" and "file_mib" in first:
+        shape += f", {first['file_mib']:,.0f} MiB file"
+    return f"{scenario.capitalize()}, {size} ({shape})"
+
+
+def ranked(records):
+    """Fastest first; cases without a time keep their order at the end."""
+    return sorted(records, key=lambda r: r.get("seconds", float("inf")))
+
+
+def low(records, key):
+    return min((r[key] for r in records if key in r), default=None)
+
+
+def ratio(value, best):
+    return f"{value / best:.1f}×" if best else "–"
+
+
+def crabxl(library):
+    return library.startswith("crabxl")
+
+
+def summary(groups):
+    """The fastest and leanest library of each table next to the best CrabXL case."""
+    lines = [
+        "## Summary",
+        "",
+        "| Case | Fastest | Fastest CrabXL | Lowest memory | Lowest CrabXL memory |",
+        "|---|---|---|---|---|",
+    ]
+    for (scenario, size), records in groups.items():
+        done = [r for r in records if "seconds" in r]
+        if not done:
+            continue
+        cells = []
+        for key, unit, digits in (("seconds", "s", 3), ("peak_mib", "MiB", 1)):
+            best = min(done, key=lambda r: r[key])
+            ours = min(
+                (r for r in done if crabxl(r["library"])),
+                key=lambda r: r[key],
+                default=None,
+            )
+            cells.append(f"{best['library']}, {best[key]:.{digits}f} {unit}")
+            cells.append(
+                "–"
+                if ours is None
+                else f"{ours['library']}, {ours[key]:.{digits}f} {unit} "
+                f"({ratio(ours[key], best[key])})"
+            )
+        lines.append(f"| {scenario.capitalize()}, {size} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+def chart(records, title):
     """Two horizontal bar panels (time and memory) for one scenario and size."""
-    done = [r for r in records if "seconds" in r]
-    label_width, panel, bar, gap = 230, 300, 22, 8
-    height = 40 + len(records) * (bar + gap)
-    width = label_width + 2 * panel + 60
+    label_width, panel, gap, bar, row = 250, 330, 40, 20, 28
+    top = 64
+    height = top + len(records) * row + 12
+    width = label_width + 2 * panel + gap + 20
     parts = [
         (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" font-family="system-ui, sans-serif" font-size="13">'
+            f'viewBox="0 0 {width} {height}" font-family="system-ui, sans-serif" '
+            'font-size="13" role="img">'
         ),
+        f"<title>{escape(title)}</title>",
         (
-            "<style>text{fill:#334}.t{font-weight:600}.crabxl{fill:#e8590c}.other{fill:#8a94a6}"
-            "@media (prefers-color-scheme: dark){text{fill:#dde}.other{fill:#6b7385}}</style>"
+            "<style>text{fill:#24292f}.h{font-size:15px;font-weight:600}"
+            ".t{font-weight:600}.n{fill:#57606a}.band{fill:#f6f8fa}"
+            ".crabxl{fill:#d9480f}.other{fill:#8c959f}"
+            "@media (prefers-color-scheme: dark){text{fill:#e6edf3}.n{fill:#9198a1}"
+            ".band{fill:#161b22}.other{fill:#6e7681}.crabxl{fill:#f76707}}</style>"
         ),
+        f'<text class="h" x="10" y="22">{escape(title)}</text>',
     ]
+    for index in range(len(records)):
+        if index % 2 == 0:
+            y = top + index * row - 4
+            parts.append(
+                f'<rect class="band" x="0" y="{y}" width="{width}" height="{row}"/>'
+            )
     for index, (key, name, unit) in enumerate(
         [("seconds", "Time", "s"), ("peak_mib", "Peak memory", "MiB")]
     ):
-        x0 = label_width + index * (panel + 30)
-        top = max((r[key] for r in done), default=1) or 1
+        x0 = label_width + index * (panel + gap)
+        best = low(records, key)
+        scale = max((r[key] for r in records if key in r), default=1) or 1
         parts.append(
-            f'<text class="t" x="{x0}" y="20">{name} ({unit}, lower is better)</text>'
+            f'<text class="t" x="{x0}" y="48">{name} ({unit}, lower is better)</text>'
         )
-        for row, record in enumerate(records):
-            y = 34 + row * (bar + gap)
+        for position, record in enumerate(records):
+            y = top + position * row
             if index == 0:
                 parts.append(
-                    f'<text x="{label_width - 10}" y="{y + 16}" text-anchor="end">{record["library"]}</text>'
+                    f'<text x="{label_width - 12}" y="{y + 15}" text-anchor="end">'
+                    f"{escape(record['library'])}</text>"
                 )
-            if "seconds" not in record:
-                parts.append(
-                    f'<text x="{x0}" y="{y + 16}">{"timeout" if "timeout" in record else "failed"}</text>'
-                )
+            if key not in record:
+                text = "failed"
+                if "timeout" in record:
+                    text = f"> {record['timeout']} s"
+                    text += " (estimated)" if record.get("estimated") else " (timeout)"
+                parts.append(f'<text class="n" x="{x0}" y="{y + 15}">{text}</text>')
                 continue
-            length = max(2, record[key] / top * (panel - 70))
-            css = "crabxl" if record["library"].startswith("crabxl") else "other"
-            value = f"{record[key]:.2f}" if key == "seconds" else f"{record[key]:.0f}"
-            parts.append(
-                f'<rect class="{css}" x="{x0}" y="{y}" width="{length:.1f}" height="{bar}" rx="3"/>'
+            length = max(2, record[key] / scale * (panel - 110))
+            css = "crabxl" if crabxl(record["library"]) else "other"
+            value = record[key]
+            value = (
+                f"{value:.0f}"
+                if key == "peak_mib"
+                else f"{value:.{3 if value < 1 else 2}f}"
             )
-            parts.append(f'<text x="{x0 + length + 6:.1f}" y="{y + 16}">{value}</text>')
+            parts.append(
+                f'<rect class="{css}" x="{x0}" y="{y}" width="{length:.1f}" '
+                f'height="{bar}" rx="3"/>'
+            )
+            parts.append(
+                f'<text x="{x0 + length + 6:.1f}" y="{y + 15}">{value} '
+                f'<tspan class="n">{ratio(record[key], best)}</tspan></text>'
+            )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
