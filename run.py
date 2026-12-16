@@ -6,6 +6,7 @@
 #     "oxlsx",
 #     "python-calamine",
 #     "fastexcel",
+#     "hypaxel",
 #     "pyarrow",
 #     "xlsxwriter",
 #     "openpyxl==3.1.5",
@@ -51,6 +52,7 @@ NYC311_READERS = [
     "wolfxl (read_only)",
     "python-calamine (iter_rows)",
     "fastexcel",
+    "hypaxel",
     "crabxl (Workbook)",
     "crabxl.openpyxl",
     "python-calamine",
@@ -76,6 +78,7 @@ SCENARIOS = {
         "python-calamine (iter_rows)",
         "python-calamine",
         "fastexcel",
+        "hypaxel",
         "openpyxl (read_only)",
         "openpyxl",
     ],
@@ -89,6 +92,7 @@ SCENARIOS = {
         "oxlsx",
         "XlsxWriter (constant_memory)",
         "XlsxWriter",
+        "hypaxel",
         "openpyxl (write_only)",
         "openpyxl",
     ],
@@ -203,6 +207,10 @@ def read(library, path):
         table = sheet.to_arrow()
         empty = sum(column.null_count for column in table.columns)
         return table.num_rows * table.num_columns - empty
+    if library == "hypaxel":
+        import hypaxel
+
+        return read_values(hypaxel.iter_rows(str(path), 0))
     raise ValueError(library)
 
 
@@ -248,6 +256,11 @@ def write(library, count, path):
             sheet = book.add_worksheet(SHEET)
             for index, row in enumerate(rows(0, count)):
                 sheet.write_row(index, 0, row)
+    elif library == "hypaxel":
+        import hypaxel
+
+        with hypaxel.Writer(str(path)) as book:
+            book.add_worksheet(SHEET).write_rows(rows(0, count))
     else:
         raise ValueError(library)
     return count * COLUMNS
@@ -450,6 +463,7 @@ def versions():
         "oxlsx",
         "python-calamine",
         "fastexcel",
+        "hypaxel",
         "XlsxWriter",
         "openpyxl",
     ]

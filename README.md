@@ -33,17 +33,18 @@ uv run --find-links path/to/wheels run.py
 
 | Scenario | Task | Libraries |
 |---|---|---|
-| Read | Open the file and visit every cell value. | crabxl (`Reader` and `Workbook`), crabxl.openpyxl, wolfxl, oxlsx, python-calamine (`iter_rows` and `to_python`), fastexcel, openpyxl |
-| Write | Create the sheet with `append` (or `write_row`) and save it. | crabxl (`Writer` and `Workbook`), crabxl.openpyxl, wolfxl, oxlsx, XlsxWriter, openpyxl |
+| Read | Open the file and visit every cell value. | crabxl (`Reader` and `Workbook`), crabxl.openpyxl, wolfxl, oxlsx, python-calamine (`iter_rows` and `to_python`), fastexcel, Hypaxel (`iter_rows`), openpyxl |
+| Write | Create the sheet with `append` (or `write_row`) and save it. | crabxl (`Writer` and `Workbook`), crabxl.openpyxl, wolfxl, oxlsx, XlsxWriter, Hypaxel (`Writer`), openpyxl |
 | Edit | Load the file, change one cell in every 100 rows, append 100 rows and save. | crabxl (`Workbook`), crabxl.openpyxl, wolfxl (`modify=True`), oxlsx, openpyxl |
 
 `crabxl` is the native CrabXL API. `Reader` and `Writer` stream, and
 `Workbook` loads the whole file. `crabxl.openpyxl` is the openpyxl-compatible
 API of the same package. crabxl.openpyxl, wolfxl and openpyxl run in their
 normal mode and in their `read_only` or `write_only` mode. XlsxWriter runs in normal and `constant_memory` mode.
-python-calamine and fastexcel only read, and XlsxWriter only writes. openpyxl
+python-calamine and fastexcel only read, XlsxWriter only writes, and Hypaxel
+reads and writes but cannot edit. openpyxl
 is slow, so it runs on the small size only. The nyc311 file is read only, by
-crabxl, crabxl.openpyxl, wolfxl, python-calamine and fastexcel.
+crabxl, crabxl.openpyxl, wolfxl, python-calamine, fastexcel and Hypaxel.
 
 ## Data
 
