@@ -85,9 +85,13 @@ differently. All readers read the first worksheet.
 - On Windows, the suite starts the base interpreter directly with the virtual
   environment on `PYTHONPATH`. The `python.exe` of a virtual environment is a
   launcher process, so its memory is not the memory of the case.
-- Each case runs one time to warm the file cache, then three more times. The
-  tables show the median of the three. A case whose first run takes more than
-  10 seconds is measured by that run only.
+- The first case of each library and scenario runs one extra, uncounted time
+  to compile its bytecode and fill the file cache. The suite reads each input
+  file once before its cases start.
+- Each case runs up to three times (`--runs`) and the tables show the median.
+  The suite stops early when two runs agree within 3% in both time and peak
+  memory: the median of three would lie between those two runs. A case whose
+  first run takes more than 10 seconds is measured by that run only.
 - Every case runs single-threaded: the process starts suspended and is pinned
   to the same single logical CPU for every library before it runs any code.
 - wolfxl's safety limits, which reject large files, are raised.

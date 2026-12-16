@@ -34,7 +34,6 @@ import signal
 import statistics
 import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 
@@ -66,6 +65,7 @@ EDIT_STEP = 100
 EDIT_APPEND = 100
 TIMEOUT = 120
 SLOW_CASE = 10  # seconds; slower cases are measured once
+TOLERANCE = 0.03  # relative spread at which the runs of a case agree
 SMALL_ONLY = ("openpyxl",)
 
 SCENARIOS = {
@@ -346,6 +346,64 @@ def slow(previous, scenario, library):
     )
 
 
+def measure(command, env, runs, warm):
+    """Run one case up to `runs` times and return the record fields.
+
+    A case slower than SLOW_CASE seconds is measured once. Otherwise the suite
+    stops as soon as half of the runs agree within TOLERANCE in time and
+    memory: the median of all `runs` would lie between the smallest and
+    largest of them, so the remaining runs cannot move it further than that.
+    """
+    measured = []
+    if warm:
+        result = run(command, env)
+        if result is None:
+            return {"timeout": TIMEOUT}
+        if result[0] > SLOW_CASE:
+            measured.append(result)
+    while not measured or (
+        len(measured) < runs
+        and measured[0][0] <= SLOW_CASE
+        and not settled(measured, runs)
+    ):
+        try:
+            result = run(command, env)
+        except RuntimeError as error:
+            return {"error": str(error).strip().splitlines()[-1]}
+        if result is None:
+            return {"timeout": TIMEOUT}
+        measured.append(result)
+    return {
+        "runs": len(measured),
+        "seconds": statistics.median(m[0] for m in measured),
+        "peak_mib": statistics.median(m[1] for m in measured) / 2**20,
+        "cpu_seconds": statistics.median(m[2] for m in measured),
+        "cells": int(measured[0][3]),
+    }
+
+
+def settled(measured, runs):
+    if 2 * len(measured) < runs + 1:
+        return False
+    return all(
+        max(m[key] for m in measured) <= min(m[key] for m in measured) * (1 + TOLERANCE)
+        for key in (0, 1)
+    )
+
+
+def progress(record):
+    """One readable line per case for the terminal."""
+    name = f"{record['scenario']} {record['size']} {record['library']}"
+    if "seconds" in record:
+        return (
+            f"{name}: {record['seconds']:.3f} s, {record['peak_mib']:.1f} MiB"
+            f" ({record['runs']} runs)"
+        )
+    if "timeout" in record:
+        return f"{name}: timeout"
+    return f"{name}: {record['error']}"
+
+
 def check(record):
     """Mark a case that did not handle every expected cell as incomplete."""
     rows, columns = record["rows"], record.get("columns", 10)
@@ -441,6 +499,8 @@ def run(command, env=None):
         code = process.returncode
         used = cpu_time(process)
     else:
+        import threading  # Not imported at the top: every case imports this file.
+
         # wait4 reads the CPU time of the child, so the child is reaped by hand
         # and killed by a timer instead of by communicate(timeout=...).
         # os.kill, not Popen.kill: Popen polls first and could reap the child
@@ -528,14 +588,24 @@ def main():
                 previous[(record["scenario"], record["library"])] = record
     work = ROOT / "data"
     work.mkdir(exist_ok=True)
+    if "nyc311" in args.sizes and not (work / "nyc311.xlsx").exists():
+        raise SystemExit(
+            f"{work / 'nyc311.xlsx'} is missing. See the README to build it."
+        )
+    import concurrent.futures
+
+    missing = [s for s in args.sizes if not (work / f"{s}.xlsx").exists()]
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        counts = [SIZES[size][0] for size in missing]
+        # list() collects the results, so a failed fixture raises here.
+        list(pool.map(fixture, counts, [work / f"{s}.xlsx" for s in missing]))
+    started = time.perf_counter()
+    warmed = set()
     results = []
     for size in args.sizes:
         count, columns = SIZES[size]
         source = work / f"{size}.xlsx"
-        if size == "nyc311" and not source.exists():
-            raise SystemExit(f"{source} is missing. See the README to build it.")
-        if not source.exists():
-            fixture(count, source)
+        source.read_bytes()  # Every case reads its input from the file cache.
         scenarios = {"read": NYC311_READERS} if size == "nyc311" else SCENARIOS
         for scenario, libraries in scenarios.items():
             for library in libraries:
@@ -557,7 +627,6 @@ def main():
                     library,
                     *map(str, extra),
                 ]
-                measured = []
                 record = {
                     "size": size,
                     "rows": count,
@@ -572,38 +641,19 @@ def main():
                 if slow(previous, scenario, library):
                     record["timeout"] = TIMEOUT
                     record["estimated"] = True
-                # One extra first run warms the file cache; it is not counted. A
-                # case slower than SLOW_CASE seconds keeps that first run as its
-                # only measurement, which keeps the whole suite short.
-                wanted, attempt = args.runs, 0
-                while "timeout" not in record and attempt <= wanted:
-                    try:
-                        result = run(command, env)
-                    except RuntimeError as error:
-                        record["error"] = str(error).strip().splitlines()[-1]
-                        break
-                    if result is None:
-                        record["timeout"] = TIMEOUT
-                        break
-                    if attempt:
-                        measured.append(result)
-                    elif result[0] > SLOW_CASE:
-                        wanted = 1
-                        measured.append(result)
-                        break
-                    attempt += 1
-                if measured and len(measured) == wanted:
-                    record["runs"] = wanted
-                    record["seconds"] = statistics.median(m[0] for m in measured)
-                    record["peak_mib"] = (
-                        statistics.median(m[1] for m in measured) / 2**20
-                    )
-                    record["cpu_seconds"] = statistics.median(m[2] for m in measured)
-                    record["cells"] = int(measured[0][3])
+                else:
+                    # The first case of a library and scenario gets one uncounted
+                    # run that compiles its bytecode and loads it into the file cache.
+                    warm = (scenario, library) not in warmed
+                    warmed.add((scenario, library))
+                    record.update(measure(command, env, args.runs, warm))
                 results.append(check(record))
                 previous[(scenario, library)] = record
                 print(json.dumps(record), flush=True)
+                print(progress(record), file=sys.stderr, flush=True)
                 output.unlink(missing_ok=True)
+    minutes, seconds = divmod(round(time.perf_counter() - started), 60)
+    print(f"Measured in {minutes} min {seconds} s.", file=sys.stderr)
 
     report = {
         "machine": machine(),
@@ -637,7 +687,7 @@ def write_report(report, title):
         "",
         (
             f"Machine: {report['machine']}. Every library is pinned to the same "
-            f"single logical CPU. Median of {report['runs']} runs. Time is the wall "
+            f"single logical CPU. Median of up to {report['runs']} runs. Time is the wall "
             "time of the whole process. Memory is the peak resident memory of the "
             "process."
         ),
