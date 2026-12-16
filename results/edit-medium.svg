@@ -1,25 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="160" viewBox="0 0 890 160" font-family="system-ui, sans-serif" font-size="13">
-<style>text{fill:#334}.t{font-weight:600}.crabxl{fill:#e8590c}.other{fill:#8a94a6}@media (prefers-color-scheme: dark){text{fill:#dde}.other{fill:#6b7385}}</style>
-<text class="t" x="230" y="20">Time (s, lower is better)</text>
-<text x="220" y="50" text-anchor="end">crabxl (Workbook)</text>
-<rect class="crabxl" x="230" y="34" width="29.9" height="22" rx="3"/>
-<text x="265.9" y="50">1.79</text>
-<text x="220" y="80" text-anchor="end">crabxl.openpyxl</text>
-<rect class="crabxl" x="230" y="64" width="36.8" height="22" rx="3"/>
-<text x="272.8" y="80">2.21</text>
-<text x="220" y="110" text-anchor="end">wolfxl (modify)</text>
-<rect class="other" x="230" y="94" width="80.3" height="22" rx="3"/>
-<text x="316.3" y="110">4.81</text>
-<text x="220" y="140" text-anchor="end">oxlsx</text>
-<rect class="other" x="230" y="124" width="230.0" height="22" rx="3"/>
-<text x="466.0" y="140">13.78</text>
-<text class="t" x="560" y="20">Peak memory (MiB, lower is better)</text>
-<rect class="crabxl" x="560" y="34" width="6.4" height="22" rx="3"/>
-<text x="572.4" y="50">35</text>
-<rect class="crabxl" x="560" y="64" width="6.7" height="22" rx="3"/>
-<text x="572.7" y="80">37</text>
-<rect class="other" x="560" y="94" width="81.0" height="22" rx="3"/>
-<text x="647.0" y="110">444</text>
-<rect class="other" x="560" y="124" width="230.0" height="22" rx="3"/>
-<text x="796.0" y="140">1262</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="188" viewBox="0 0 970 188" font-family="system-ui, sans-serif" font-size="13" role="img">
+<title>Edit, medium (100,000 rows × 10 columns, 6 MiB file)</title>
+<style>text{fill:#24292f}.h{font-size:15px;font-weight:600}.t{font-weight:600}.n{fill:#57606a}.band{fill:#f6f8fa}.crabxl{fill:#d9480f}.other{fill:#8c959f}@media (prefers-color-scheme: dark){text{fill:#e6edf3}.n{fill:#9198a1}.band{fill:#161b22}.other{fill:#6e7681}.crabxl{fill:#f76707}}</style>
+<text class="h" x="10" y="22">Edit, medium (100,000 rows × 10 columns, 6 MiB file)</text>
+<rect class="band" x="0" y="60" width="970" height="28"/>
+<rect class="band" x="0" y="116" width="970" height="28"/>
+<text class="t" x="250" y="48">Time (s, lower is better)</text>
+<text x="238" y="79" text-anchor="end">crabxl (Workbook)</text>
+<rect class="crabxl" x="250" y="64" width="19.7" height="20" rx="3"/>
+<text x="275.7" y="79">1.34 <tspan class="n">1.0×</tspan></text>
+<text x="238" y="107" text-anchor="end">crabxl.openpyxl</text>
+<rect class="crabxl" x="250" y="92" width="23.8" height="20" rx="3"/>
+<text x="279.8" y="107">1.62 <tspan class="n">1.2×</tspan></text>
+<text x="238" y="135" text-anchor="end">wolfxl (modify)</text>
+<rect class="other" x="250" y="120" width="57.9" height="20" rx="3"/>
+<text x="313.9" y="135">3.94 <tspan class="n">2.9×</tspan></text>
+<text x="238" y="163" text-anchor="end">oxlsx</text>
+<rect class="other" x="250" y="148" width="220.0" height="20" rx="3"/>
+<text x="476.0" y="163">14.99 <tspan class="n">11.2×</tspan></text>
+<text class="t" x="620" y="48">Peak memory (MiB, lower is better)</text>
+<rect class="crabxl" x="620" y="64" width="6.4" height="20" rx="3"/>
+<text x="632.4" y="79">40 <tspan class="n">1.0×</tspan></text>
+<rect class="crabxl" x="620" y="92" width="6.5" height="20" rx="3"/>
+<text x="632.5" y="107">40 <tspan class="n">1.0×</tspan></text>
+<rect class="other" x="620" y="120" width="68.7" height="20" rx="3"/>
+<text x="694.7" y="135">425 <tspan class="n">10.7×</tspan></text>
+<rect class="other" x="620" y="148" width="220.0" height="20" rx="3"/>
+<text x="846.0" y="163">1360 <tspan class="n">34.3×</tspan></text>
 </svg>

@@ -1,65 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="890" height="400" viewBox="0 0 890 400" font-family="system-ui, sans-serif" font-size="13">
-<style>text{fill:#334}.t{font-weight:600}.crabxl{fill:#e8590c}.other{fill:#8a94a6}@media (prefers-color-scheme: dark){text{fill:#dde}.other{fill:#6b7385}}</style>
-<text class="t" x="230" y="20">Time (s, lower is better)</text>
-<text x="220" y="50" text-anchor="end">crabxl (Reader)</text>
-<rect class="crabxl" x="230" y="34" width="44.0" height="22" rx="3"/>
-<text x="280.0" y="50">0.29</text>
-<text x="220" y="80" text-anchor="end">crabxl (Workbook)</text>
-<rect class="crabxl" x="230" y="64" width="46.1" height="22" rx="3"/>
-<text x="282.1" y="80">0.31</text>
-<text x="220" y="110" text-anchor="end">crabxl.openpyxl (read_only)</text>
-<rect class="crabxl" x="230" y="94" width="62.9" height="22" rx="3"/>
-<text x="298.9" y="110">0.42</text>
-<text x="220" y="140" text-anchor="end">crabxl.openpyxl</text>
-<rect class="crabxl" x="230" y="124" width="57.8" height="22" rx="3"/>
-<text x="293.8" y="140">0.38</text>
-<text x="220" y="170" text-anchor="end">wolfxl (read_only)</text>
-<rect class="other" x="230" y="154" width="116.8" height="22" rx="3"/>
-<text x="352.8" y="170">0.78</text>
-<text x="220" y="200" text-anchor="end">wolfxl</text>
-<rect class="other" x="230" y="184" width="122.2" height="22" rx="3"/>
-<text x="358.2" y="200">0.81</text>
-<text x="220" y="230" text-anchor="end">oxlsx</text>
-<rect class="other" x="230" y="214" width="66.9" height="22" rx="3"/>
-<text x="302.9" y="230">0.45</text>
-<text x="220" y="260" text-anchor="end">python-calamine (iter_rows)</text>
-<rect class="other" x="230" y="244" width="35.5" height="22" rx="3"/>
-<text x="271.5" y="260">0.24</text>
-<text x="220" y="290" text-anchor="end">python-calamine</text>
-<rect class="other" x="230" y="274" width="35.3" height="22" rx="3"/>
-<text x="271.3" y="290">0.24</text>
-<text x="220" y="320" text-anchor="end">fastexcel</text>
-<rect class="other" x="230" y="304" width="47.1" height="22" rx="3"/>
-<text x="283.1" y="320">0.31</text>
-<text x="220" y="350" text-anchor="end">openpyxl (read_only)</text>
-<rect class="other" x="230" y="334" width="182.9" height="22" rx="3"/>
-<text x="418.9" y="350">1.22</text>
-<text x="220" y="380" text-anchor="end">openpyxl</text>
-<rect class="other" x="230" y="364" width="230.0" height="22" rx="3"/>
-<text x="466.0" y="380">1.53</text>
-<text class="t" x="560" y="20">Peak memory (MiB, lower is better)</text>
-<rect class="crabxl" x="560" y="34" width="49.5" height="22" rx="3"/>
-<text x="615.5" y="50">29</text>
-<rect class="crabxl" x="560" y="64" width="60.7" height="22" rx="3"/>
-<text x="626.7" y="80">36</text>
-<rect class="crabxl" x="560" y="94" width="50.6" height="22" rx="3"/>
-<text x="616.6" y="110">30</text>
-<rect class="crabxl" x="560" y="124" width="57.9" height="22" rx="3"/>
-<text x="623.9" y="140">34</text>
-<rect class="other" x="560" y="154" width="66.3" height="22" rx="3"/>
-<text x="632.3" y="170">39</text>
-<rect class="other" x="560" y="184" width="112.6" height="22" rx="3"/>
-<text x="678.6" y="200">67</text>
-<rect class="other" x="560" y="214" width="230.0" height="22" rx="3"/>
-<text x="796.0" y="230">136</text>
-<rect class="other" x="560" y="244" width="47.6" height="22" rx="3"/>
-<text x="613.6" y="260">28</text>
-<rect class="other" x="560" y="274" width="49.7" height="22" rx="3"/>
-<text x="615.7" y="290">29</text>
-<rect class="other" x="560" y="304" width="64.1" height="22" rx="3"/>
-<text x="630.1" y="320">38</text>
-<rect class="other" x="560" y="334" width="57.3" height="22" rx="3"/>
-<text x="623.3" y="350">34</text>
-<rect class="other" x="560" y="364" width="123.1" height="22" rx="3"/>
-<text x="689.1" y="380">73</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="440" viewBox="0 0 970 440" font-family="system-ui, sans-serif" font-size="13" role="img">
+<title>Read, small (10,000 rows × 10 columns, 1 MiB file)</title>
+<style>text{fill:#24292f}.h{font-size:15px;font-weight:600}.t{font-weight:600}.n{fill:#57606a}.band{fill:#f6f8fa}.crabxl{fill:#d9480f}.other{fill:#8c959f}@media (prefers-color-scheme: dark){text{fill:#e6edf3}.n{fill:#9198a1}.band{fill:#161b22}.other{fill:#6e7681}.crabxl{fill:#f76707}}</style>
+<text class="h" x="10" y="22">Read, small (10,000 rows × 10 columns, 1 MiB file)</text>
+<rect class="band" x="0" y="60" width="970" height="28"/>
+<rect class="band" x="0" y="116" width="970" height="28"/>
+<rect class="band" x="0" y="172" width="970" height="28"/>
+<rect class="band" x="0" y="228" width="970" height="28"/>
+<rect class="band" x="0" y="284" width="970" height="28"/>
+<rect class="band" x="0" y="340" width="970" height="28"/>
+<rect class="band" x="0" y="396" width="970" height="28"/>
+<text class="t" x="250" y="48">Time (s, lower is better)</text>
+<text x="238" y="79" text-anchor="end">hypaxel</text>
+<rect class="other" x="250" y="64" width="19.3" height="20" rx="3"/>
+<text x="275.3" y="79">0.066 <tspan class="n">1.0×</tspan></text>
+<text x="238" y="107" text-anchor="end">fastexcel</text>
+<rect class="other" x="250" y="92" width="30.2" height="20" rx="3"/>
+<text x="286.2" y="107">0.104 <tspan class="n">1.6×</tspan></text>
+<text x="238" y="135" text-anchor="end">crabxl (Reader)</text>
+<rect class="crabxl" x="250" y="120" width="31.2" height="20" rx="3"/>
+<text x="287.2" y="135">0.107 <tspan class="n">1.6×</tspan></text>
+<text x="238" y="163" text-anchor="end">python-calamine (iter_rows)</text>
+<rect class="other" x="250" y="148" width="31.2" height="20" rx="3"/>
+<text x="287.2" y="163">0.107 <tspan class="n">1.6×</tspan></text>
+<text x="238" y="191" text-anchor="end">python-calamine</text>
+<rect class="other" x="250" y="176" width="31.2" height="20" rx="3"/>
+<text x="287.2" y="191">0.107 <tspan class="n">1.6×</tspan></text>
+<text x="238" y="219" text-anchor="end">crabxl (Workbook)</text>
+<rect class="crabxl" x="250" y="204" width="32.4" height="20" rx="3"/>
+<text x="288.4" y="219">0.111 <tspan class="n">1.7×</tspan></text>
+<text x="238" y="247" text-anchor="end">crabxl.openpyxl (read_only)</text>
+<rect class="crabxl" x="250" y="232" width="34.5" height="20" rx="3"/>
+<text x="290.5" y="247">0.118 <tspan class="n">1.8×</tspan></text>
+<text x="238" y="275" text-anchor="end">crabxl.openpyxl</text>
+<rect class="crabxl" x="250" y="260" width="36.3" height="20" rx="3"/>
+<text x="292.3" y="275">0.125 <tspan class="n">1.9×</tspan></text>
+<text x="238" y="303" text-anchor="end">wolfxl (read_only)</text>
+<rect class="other" x="250" y="288" width="51.7" height="20" rx="3"/>
+<text x="307.7" y="303">0.178 <tspan class="n">2.7×</tspan></text>
+<text x="238" y="331" text-anchor="end">wolfxl</text>
+<rect class="other" x="250" y="316" width="63.5" height="20" rx="3"/>
+<text x="319.5" y="331">0.218 <tspan class="n">3.3×</tspan></text>
+<text x="238" y="359" text-anchor="end">oxlsx</text>
+<rect class="other" x="250" y="344" width="87.9" height="20" rx="3"/>
+<text x="343.9" y="359">0.302 <tspan class="n">4.6×</tspan></text>
+<text x="238" y="387" text-anchor="end">openpyxl (read_only)</text>
+<rect class="other" x="250" y="372" width="143.5" height="20" rx="3"/>
+<text x="399.5" y="387">0.493 <tspan class="n">7.4×</tspan></text>
+<text x="238" y="415" text-anchor="end">openpyxl</text>
+<rect class="other" x="250" y="400" width="220.0" height="20" rx="3"/>
+<text x="476.0" y="415">0.756 <tspan class="n">11.4×</tspan></text>
+<text class="t" x="620" y="48">Peak memory (MiB, lower is better)</text>
+<rect class="other" x="620" y="64" width="33.0" height="20" rx="3"/>
+<text x="659.0" y="79">22 <tspan class="n">1.0×</tspan></text>
+<rect class="other" x="620" y="92" width="85.7" height="20" rx="3"/>
+<text x="711.7" y="107">58 <tspan class="n">2.6×</tspan></text>
+<rect class="crabxl" x="620" y="120" width="50.9" height="20" rx="3"/>
+<text x="676.9" y="135">34 <tspan class="n">1.5×</tspan></text>
+<rect class="other" x="620" y="148" width="40.6" height="20" rx="3"/>
+<text x="666.6" y="163">28 <tspan class="n">1.2×</tspan></text>
+<rect class="other" x="620" y="176" width="42.0" height="20" rx="3"/>
+<text x="668.0" y="191">28 <tspan class="n">1.3×</tspan></text>
+<rect class="crabxl" x="620" y="204" width="60.6" height="20" rx="3"/>
+<text x="686.6" y="219">41 <tspan class="n">1.8×</tspan></text>
+<rect class="crabxl" x="620" y="232" width="49.5" height="20" rx="3"/>
+<text x="675.5" y="247">34 <tspan class="n">1.5×</tspan></text>
+<rect class="crabxl" x="620" y="260" width="55.1" height="20" rx="3"/>
+<text x="681.1" y="275">37 <tspan class="n">1.7×</tspan></text>
+<rect class="other" x="620" y="288" width="52.7" height="20" rx="3"/>
+<text x="678.7" y="303">36 <tspan class="n">1.6×</tspan></text>
+<rect class="other" x="620" y="316" width="94.4" height="20" rx="3"/>
+<text x="720.4" y="331">64 <tspan class="n">2.9×</tspan></text>
+<rect class="other" x="620" y="344" width="220.0" height="20" rx="3"/>
+<text x="846.0" y="359">149 <tspan class="n">6.7×</tspan></text>
+<rect class="other" x="620" y="372" width="45.3" height="20" rx="3"/>
+<text x="671.3" y="387">31 <tspan class="n">1.4×</tspan></text>
+<rect class="other" x="620" y="400" width="103.6" height="20" rx="3"/>
+<text x="729.6" y="415">70 <tspan class="n">3.1×</tspan></text>
 </svg>

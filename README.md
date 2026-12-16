@@ -56,7 +56,7 @@ different values), a unique text, a date, a boolean and four decimal numbers.
 |---|---:|---:|---:|
 | small | 10,000 × 10 | 100,000 | 0.6 MB |
 | medium | 100,000 × 10 | 1,000,000 | 6 MB |
-| nyc311 | 1,000,001 × 41 | 28,056,975 non-empty | 220 MB |
+| nyc311 | 1,000,001 × 41 | 28,056,975 non-empty | 181 to 220 MB |
 
 ### NYC 311 file
 
@@ -68,7 +68,17 @@ empty fields. To build it:
 1. Download
    [NYC_311_SR_2010-2020-sample-1M.7z](https://raw.githubusercontent.com/wiki/jqnatividad/qsv/files/NYC_311_SR_2010-2020-sample-1M.7z)
    (48 MB) and extract the CSV.
-2. Open the CSV in Excel and save it as `data/nyc311.xlsx`.
+2. Open the CSV in Excel and save it as `data/nyc311.xlsx`, or convert it
+   with LibreOffice in the directory of the CSV and move the result:
+
+   ```sh
+   soffice --headless --infilter="CSV:44,34,76,1,,1033,false,true" --convert-to xlsx:"Calc MS Excel 2007 XML" NYC_311_SR_2010-2020-sample-1M.csv
+   mv NYC_311_SR_2010-2020-sample-1M.xlsx data/nyc311.xlsx
+   ```
+
+   The LibreOffice file has the 28,056,975 non-empty cells of the CSV and is
+   181 MB; the Excel file is 220 MB. The committed results use the
+   LibreOffice file.
 
 Readers count non-empty cells only, because libraries return empty cells
 differently. All readers read the first worksheet.
