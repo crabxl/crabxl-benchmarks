@@ -803,9 +803,9 @@ def write_report(report, title):
                 "",
             ]
         (RESULTS / f"{name}.svg").write_text(
-            chart(records, heading(scenario, size, records[0]))
+            chart(records, heading(scenario, size, records[0])), encoding="utf-8"
         )
-    (RESULTS / "results.md").write_text("\n".join(lines))
+    (RESULTS / "results.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def heading(scenario, size, first):
