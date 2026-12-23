@@ -6,28 +6,28 @@
 #     "oxlsx",
 #     "python-calamine",
 #     "fastexcel",
-#     "hypaxel",
 #     "pyarrow",
 #     "xlsxwriter",
 #     "openpyxl==3.1.5",
 # ]
 # ///
-"""Run the CrabXL for Python benchmark suite against other Python XLSX libraries.
+"""Run the CrabXL benchmark suite.
 
-Each case runs in its own Python process. The parent measures wall time and
-the peak resident memory of that process. Results go to results/:
-results.json, results.md and one SVG chart per scenario and size.
+Each case runs in its own process. Python libraries are compared only against
+other Python libraries, and Rust crates (hypaxel vs crabxl via headtohead) are
+reported in a separate Rust section. Results go to results/: results.json,
+results.md and one SVG chart per scenario and size.
 
     uv run run.py
-    uv run run.py --sizes small --runs 1
-
-openpyxl is slow, so it runs on the small size only.
+    uv run run.py --profile quick
+    uv run run.py --tracks python rust
 """
 
 import argparse
 import ctypes
 import datetime
 import json
+import math
 import os
 import platform
 import signal
@@ -42,32 +42,47 @@ ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 # Size name: (rows, columns). nyc311 is read only.
 SIZES = {
+    "tiny": (1_000, 10),
     "small": (10_000, 10),
     "medium": (100_000, 10),
+    "large": (1_000_000, 10),
     # The NYC 311 sample that the calamine README uses. See the README.
     "nyc311": (1_000_001, 41),
 }
+PROFILES = {
+    "quick": ["tiny", "small", "medium"],
+    "full": list(SIZES),
+}
+LARGE_SIZES = ("large", "nyc311")
 NYC311_CELLS = 28_056_975  # Non-empty fields of the CSV.
-NYC311_READERS = [
-    "crabxl (Reader)",
-    "crabxl.openpyxl (read_only)",
-    "wolfxl (read_only)",
-    "python-calamine (iter_rows)",
-    "fastexcel",
-    "hypaxel",
-    "crabxl (Workbook)",
-    "crabxl.openpyxl",
-    "python-calamine",
-]
+# Every library starts eligible on every scenario (no hardcoded blacklists).
+# Promotion to the next size is decided purely by scaling extrapolation from
+# the measured runtime(s) at smaller sizes.
+NYC311_SCENARIO = {
+    "read": [
+        "crabxl (Reader)",
+        "crabxl (Workbook)",
+        "crabxl.openpyxl (read_only)",
+        "crabxl.openpyxl",
+        "wolfxl (read_only)",
+        "wolfxl",
+        "oxlsx",
+        "python-calamine (iter_rows)",
+        "python-calamine",
+        "fastexcel",
+        "openpyxl (read_only)",
+        "openpyxl",
+    ]
+}
 PINNED_CPU = 2  # Not CPU 0, which handles most interrupts.
 COLUMNS = 10
 SHEET = "Data"
 EDIT_STEP = 100
 EDIT_APPEND = 100
-TIMEOUT = 120
-SLOW_CASE = 10  # seconds; slower cases are measured once
+TIMEOUT = 45
+LARGE_TIMEOUT = 60
+SLOW_CASE = 3.0  # seconds; slower cases are measured once
 TOLERANCE = 0.03  # relative spread at which the runs of a case agree
-SMALL_ONLY = ("openpyxl",)
 
 SCENARIOS = {
     "read": [
@@ -81,7 +96,6 @@ SCENARIOS = {
         "python-calamine (iter_rows)",
         "python-calamine",
         "fastexcel",
-        "hypaxel",
         "openpyxl (read_only)",
         "openpyxl",
     ],
@@ -95,7 +109,6 @@ SCENARIOS = {
         "oxlsx",
         "XlsxWriter (constant_memory)",
         "XlsxWriter",
-        "hypaxel",
         "openpyxl (write_only)",
         "openpyxl",
     ],
@@ -216,10 +229,6 @@ def read(library, path):
         table = sheet.to_arrow()
         empty = sum(column.null_count for column in table.columns)
         return table.num_rows * table.num_columns - empty
-    if library == "hypaxel":
-        import hypaxel
-
-        return read_values(hypaxel.iter_rows(str(path), 0))
     raise ValueError(library)
 
 
@@ -265,11 +274,6 @@ def write(library, count, path):
             sheet = book.add_worksheet(SHEET)
             for index, row in enumerate(rows(0, count)):
                 sheet.write_row(index, 0, row)
-    elif library == "hypaxel":
-        import hypaxel
-
-        with hypaxel.Writer(str(path)) as book:
-            book.add_worksheet(SHEET).write_rows(rows(0, count))
     else:
         raise ValueError(library)
     return count * COLUMNS
@@ -339,12 +343,53 @@ def worker(args):
 # ---------------------------------------------------------------- measurement
 
 
-def slow(previous, scenario, library):
-    """Whether the case at the previous size predicts a timeout (sizes grow 10x)."""
-    record = previous.get((scenario, library))
-    return record is not None and (
-        "timeout" in record or record.get("seconds", 0) * 10 > TIMEOUT
-    )
+def workload_size(size, scenario):
+    """Comparable cell count used for scaling extrapolation."""
+    rows_count, cols = SIZES[size]
+    if size == "nyc311" and scenario == "read":
+        return NYC311_CELLS
+    return rows_count * cols
+
+
+def predict_explosion(history, scenario, library, next_size, timeout_limit):
+    """Return a skip reason if prior tiers predict `next_size` will exceed `timeout_limit`.
+
+    Uses observed growth exponent when >=2 prior measurements exist (clamped to
+    [1.0, 2.5] to catch superlinear blow-ups without overreacting to startup
+    noise), and linear scaling when only 1 prior measurement exists.
+    """
+    prior = history.get((scenario, library), [])
+    if not prior:
+        return None
+    last = prior[-1]
+    if "timeout" in last:
+        return f"timed out at {last['size']}"
+    if "error" in last:
+        return f"failed at {last['size']}"
+    if "seconds" not in last:
+        return None
+    n_last = last["work_cells"]
+    t_last = max(last["seconds"], 1e-6)
+    n_next = workload_size(next_size, scenario)
+    if n_next <= n_last:
+        return None
+    ratio_n = n_next / n_last
+    exp = 1.0
+    if len(prior) >= 2 and "seconds" in prior[-2]:
+        prev = prior[-2]
+        n_prev = prev["work_cells"]
+        t_prev = max(prev["seconds"], 1e-6)
+        if n_last > n_prev and t_last > t_prev:
+            measured_exp = math.log(t_last / t_prev) / math.log(n_last / n_prev)
+            exp = max(1.0, min(2.5, measured_exp))
+    predicted = t_last * (ratio_n ** exp)
+    if predicted > timeout_limit:
+        return f"predicted {predicted:.1f} s (exp {exp:.2f}) > {timeout_limit} s"
+    return None
+
+
+def tier_scenarios(size):
+    return NYC311_SCENARIO if size == "nyc311" else SCENARIOS
 
 
 def measure(command, env, runs, warm):
@@ -400,6 +445,8 @@ def progress(record):
             f"{name}: {record['seconds']:.3f} s, {record['peak_mib']:.1f} MiB"
             f" ({record['runs']} runs)"
         )
+    if record.get("skipped"):
+        return f"{name}: skipped ({record['skipped']})"
     if "timeout" in record:
         return f"{name}: timeout"
     return f"{name}: {record['error']}"
@@ -588,110 +635,189 @@ def versions():
         "oxlsx",
         "python-calamine",
         "fastexcel",
-        "hypaxel",
         "XlsxWriter",
         "openpyxl",
     ]
     return {name: version(name) for name in names}
 
 
+def run_rust_track(sizes, work):
+    """Run Rust-vs-Rust headtohead benchmarks (crabxl vs hypaxel) separately."""
+    crate_dir = ROOT / "headtohead"
+    exe = crate_dir / "target" / "release" / ("headtohead.exe" if os.name == "nt" else "headtohead")
+    if not exe.exists():
+        print("Building Rust headtohead benchmark...", file=sys.stderr, flush=True)
+        res = subprocess.run(
+            ["cargo", "build", "--release"], cwd=crate_dir, check=False
+        )
+        if res.returncode != 0 or not exe.exists():
+            print("Skipping Rust track: headtohead build failed.", file=sys.stderr)
+            return []
+    rust_results = []
+    out = work / "rust_out.xlsx"
+    rust_sizes = [s for s in sizes if s != "nyc311"]
+    for size in rust_sizes:
+        count, columns = SIZES[size]
+        for scenario in ("write", "read"):
+            for engine in ("crabxl", "hypaxel"):
+                if scenario == "read" and not out.exists():
+                    continue
+                cmd = (
+                    [str(exe), "write", engine, str(count), str(out), "1"]
+                    if scenario == "write"
+                    else [str(exe), "read", engine, str(out), "1"]
+                )
+                t0 = time.perf_counter()
+                try:
+                    proc = subprocess.run(
+                        cmd,
+                        capture_output=True,
+                        text=True,
+                        timeout=LARGE_TIMEOUT if size in LARGE_SIZES else TIMEOUT,
+                    )
+                    elapsed = time.perf_counter() - t0
+                    if proc.returncode != 0:
+                        rec = {
+                            "size": size,
+                            "rows": count,
+                            "columns": columns,
+                            "scenario": scenario,
+                            "library": f"{engine} (Rust)",
+                            "error": (proc.stderr or proc.stdout).strip().splitlines()[-1],
+                        }
+                    else:
+                        rec = {
+                            "size": size,
+                            "rows": count,
+                            "columns": columns,
+                            "scenario": scenario,
+                            "library": f"{engine} (Rust)",
+                            "seconds": elapsed,
+                            "summary": proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "",
+                        }
+                except subprocess.TimeoutExpired:
+                    rec = {
+                        "size": size,
+                        "rows": count,
+                        "columns": columns,
+                        "scenario": scenario,
+                        "library": f"{engine} (Rust)",
+                        "timeout": LARGE_TIMEOUT if size in LARGE_SIZES else TIMEOUT,
+                    }
+                rust_results.append(rec)
+                label = f"[rust] {scenario} {size} {engine}"
+                detail = f"{rec['seconds']:.3f} s" if "seconds" in rec else rec.get("error", "timeout")
+                print(f"{label}: {detail}", file=sys.stderr, flush=True)
+        out.unlink(missing_ok=True)
+    return rust_results
+
+
 def main():
+    global TIMEOUT
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--sizes", nargs="+", choices=SIZES, default=list(SIZES))
+    parser.add_argument("--profile", choices=PROFILES, default="full")
+    parser.add_argument("--sizes", nargs="+", choices=SIZES)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument(
+        "--tracks",
+        nargs="+",
+        choices=("python", "rust"),
+        default=["python"],
+        help="tracks to run (kept strictly separate in reports)",
+    )
     parser.add_argument(
         "--report-only",
         action="store_true",
         help="rewrite results.md from results.json",
     )
-    parser.add_argument("--libraries", nargs="+", help="run only these libraries")
+    parser.add_argument("--libraries", nargs="+", help="run only these Python libraries")
     args = parser.parse_args()
+    selected_sizes = args.sizes or PROFILES[args.profile]
     if args.report_only:
-        report = json.loads((RESULTS / "results.json").read_text())
+        report = json.loads((RESULTS / "results.json").read_text(encoding="utf-8"))
         report["results"] = [check(record) for record in report["results"]]
-        (RESULTS / "results.json").write_text(json.dumps(report, indent=1) + "\n")
+        (RESULTS / "results.json").write_text(
+            json.dumps(report, indent=1) + "\n", encoding="utf-8"
+        )
         write_report(report, "Python")
         return
 
-    python, env = interpreter()
-    previous = {}
-    # A case that was too slow at the next smaller size in an earlier run is
-    # skipped too, so that sizes can be run one at a time.
-    saved = RESULTS / "results.json"
-    if saved.exists():
-        order = list(SIZES)
-        smaller = order.index(min(args.sizes, key=order.index)) - 1
-        for record in json.loads(saved.read_text())["results"]:
-            if smaller >= 0 and record["size"] == order[smaller]:
-                previous[(record["scenario"], record["library"])] = record
     work = ROOT / "data"
     work.mkdir(exist_ok=True)
-    if "nyc311" in args.sizes and not (work / "nyc311.xlsx").exists():
-        raise SystemExit(
-            f"{work / 'nyc311.xlsx'} is missing. See the README to build it."
-        )
-    import concurrent.futures
-
-    missing = [s for s in args.sizes if not (work / f"{s}.xlsx").exists()]
-    with concurrent.futures.ProcessPoolExecutor() as pool:
-        counts = [SIZES[size][0] for size in missing]
-        # list() collects the results, so a failed fixture raises here.
-        list(pool.map(fixture, counts, [work / f"{s}.xlsx" for s in missing]))
     started = time.perf_counter()
-    warmed = set()
     results = []
-    for size in args.sizes:
-        count, columns = SIZES[size]
-        source = work / f"{size}.xlsx"
-        source.read_bytes()  # Every case reads its input from the file cache.
-        scenarios = {"read": NYC311_READERS} if size == "nyc311" else SCENARIOS
-        for scenario, libraries in scenarios.items():
-            for library in libraries:
-                if size != "small" and library.startswith(SMALL_ONLY):
-                    continue
-                if args.libraries and library not in args.libraries:
-                    continue
-                output = work / "out.xlsx"
-                extra = {
-                    "read": [source],
-                    "write": [count, output],
-                    "edit": [source, output, count],
-                }[scenario]
-                command = [
-                    *python,
-                    __file__,
-                    "worker",
-                    scenario,
-                    library,
-                    *map(str, extra),
-                ]
-                record = {
-                    "size": size,
-                    "rows": count,
-                    "columns": columns,
-                    "file_mib": source.stat().st_size / 2**20,
-                    "scenario": scenario,
-                    "library": library,
-                }
-                if size == "nyc311":
-                    # The CSV has empty fields; readers count non-empty cells.
-                    record["expected_cells"] = NYC311_CELLS
-                if slow(previous, scenario, library):
-                    record["timeout"] = TIMEOUT
-                    record["estimated"] = True
-                else:
-                    # The first case of a library and scenario gets one uncounted
-                    # run that compiles its bytecode and loads it into the file cache.
-                    warm = (scenario, library) not in warmed
-                    warmed.add((scenario, library))
-                    record.update(measure(command, env, args.runs, warm))
-                    if "seconds" in record and output.exists():
-                        record["output_mib"] = output.stat().st_size / 2**20
-                results.append(check(record))
-                previous[(scenario, library)] = record
-                print(json.dumps(record), flush=True)
-                print(progress(record), file=sys.stderr, flush=True)
-                output.unlink(missing_ok=True)
+    rust_results = []
+
+    if "python" in args.tracks:
+        python, env = interpreter()
+        if "nyc311" in selected_sizes and not (work / "nyc311.xlsx").exists():
+            raise SystemExit(
+                f"{work / 'nyc311.xlsx'} is missing. See the README to build it."
+            )
+        import concurrent.futures
+
+        missing = [s for s in selected_sizes if not (work / f"{s}.xlsx").exists()]
+        if missing:
+            with concurrent.futures.ProcessPoolExecutor() as pool:
+                counts = [SIZES[size][0] for size in missing]
+                list(pool.map(fixture, counts, [work / f"{s}.xlsx" for s in missing]))
+        warmed = set()
+        history = {}
+        for size in selected_sizes:
+            TIMEOUT = LARGE_TIMEOUT if size in LARGE_SIZES else 45
+            case_runs = 1 if size in LARGE_SIZES else args.runs
+            count, columns = SIZES[size]
+            source = work / f"{size}.xlsx"
+            source.read_bytes()  # Every case reads its input from the file cache.
+            for scenario, libraries in tier_scenarios(size).items():
+                for library in libraries:
+                    if args.libraries and library not in args.libraries:
+                        continue
+                    output = work / "out.xlsx"
+                    extra = {
+                        "read": [source],
+                        "write": [count, output],
+                        "edit": [source, output, count],
+                    }[scenario]
+                    command = [
+                        *python,
+                        __file__,
+                        "worker",
+                        scenario,
+                        library,
+                        *map(str, extra),
+                    ]
+                    record = {
+                        "size": size,
+                        "rows": count,
+                        "columns": columns,
+                        "work_cells": workload_size(size, scenario),
+                        "file_mib": source.stat().st_size / 2**20,
+                        "scenario": scenario,
+                        "library": library,
+                    }
+                    if size == "nyc311":
+                        record["expected_cells"] = NYC311_CELLS
+                    reason = predict_explosion(history, scenario, library, size, TIMEOUT)
+                    if reason is not None:
+                        record["skipped"] = reason
+                    else:
+                        warm = (scenario, library) not in warmed
+                        warmed.add((scenario, library))
+                        record.update(measure(command, env, case_runs, warm))
+                        if "seconds" in record and output.exists():
+                            record["output_mib"] = output.stat().st_size / 2**20
+                    checked = check(record)
+                    results.append(checked)
+                    if "seconds" in checked or "timeout" in checked or "error" in checked:
+                        history.setdefault((scenario, library), []).append(checked)
+                    print(json.dumps(checked), flush=True)
+                    print(progress(checked), file=sys.stderr, flush=True)
+                    output.unlink(missing_ok=True)
+
+    if "rust" in args.tracks:
+        rust_results = run_rust_track(selected_sizes, work)
+
     minutes, seconds = divmod(round(time.perf_counter() - started), 60)
     print(f"Measured in {minutes} min {seconds} s.", file=sys.stderr)
 
@@ -705,19 +831,25 @@ def main():
         "versions": versions(),
         "runs": args.runs,
         "results": results,
+        "rust_results": rust_results,
     }
     RESULTS.mkdir(exist_ok=True)
-    # Keep earlier results for the sizes that this run did not measure.
     saved = RESULTS / "results.json"
     if saved.exists():
-        kept = [
-            r
-            for r in json.loads(saved.read_text())["results"]
-            if r["size"] not in args.sizes and r["size"] in SIZES
-        ]
-        order = list(SIZES)
-        report["results"] = sorted(kept + results, key=lambda r: order.index(r["size"]))
-    saved.write_text(json.dumps(report, indent=1) + "\n")
+        old = json.loads(saved.read_text(encoding="utf-8"))
+        if "python" in args.tracks:
+            kept = [
+                r
+                for r in old.get("results", [])
+                if r["size"] not in selected_sizes and r["size"] in SIZES
+            ]
+            order = list(SIZES)
+            report["results"] = sorted(kept + results, key=lambda r: order.index(r["size"]))
+        else:
+            report["results"] = old.get("results", [])
+        if "rust" not in args.tracks:
+            report["rust_results"] = old.get("rust_results", [])
+    saved.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     write_report(report, "Python")
 
 
@@ -773,7 +905,9 @@ def write_report(report, title):
             library = record["library"]
             if "seconds" not in record:
                 cells = ["–"] * (6 if output else 5)
-                if "timeout" in record:
+                if record.get("skipped"):
+                    cells[0] = f"skipped ({record['skipped']})"
+                elif "timeout" in record:
                     note = " (estimated)" if record.get("estimated") else ""
                     cells[0] = f"> {record['timeout']}{note}"
                 else:
@@ -805,6 +939,25 @@ def write_report(report, title):
         (RESULTS / f"{name}.svg").write_text(
             chart(records, heading(scenario, size, records[0])), encoding="utf-8"
         )
+    if report.get("rust_results"):
+        lines += [
+            "## Rust track (crabxl vs hypaxel)",
+            "",
+            "Compared directly in Rust (`headtohead`, single-threaded, same compression setting).",
+            "",
+            "| Scenario | Size | Library | Time (s) | Note |",
+            "|---|---|---|---:|---|",
+        ]
+        for rec in report["rust_results"]:
+            val = (
+                f"{rec['seconds']:.3f}"
+                if "seconds" in rec
+                else (f"> {rec['timeout']}" if "timeout" in rec else f"failed: {rec.get('error', '')}")
+            )
+            lines.append(
+                f"| {rec['scenario']} | {rec['size']} | {rec['library']} | {val} | {rec.get('summary', '')} |"
+            )
+        lines.append("")
     (RESULTS / "results.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -909,7 +1062,9 @@ def chart(records, title):
                 )
             if key not in record:
                 text = "failed"
-                if "timeout" in record:
+                if record.get("skipped"):
+                    text = "skipped (slow)"
+                elif "timeout" in record:
                     text = f"> {record['timeout']} s"
                     text += " (estimated)" if record.get("estimated") else " (timeout)"
                 parts.append(f'<text class="n" x="{x0}" y="{y + 15}">{text}</text>')
